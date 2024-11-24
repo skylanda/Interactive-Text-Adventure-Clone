@@ -1,0 +1,23 @@
+"use client";
+
+import { Logo } from "./logo";
+import { DesktopNav } from "./desktop-nav";
+import { MobileNav } from "./mobile-nav";
+
+/**
+ * Navigation bar component
+ * @returns the navigation bar
+ */
+export default function NavBar() {
+  return (
+    <nav className="fixed z-50 w-full border-b bg-gray-50 shadow-sm">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 justify-between">
+          <Logo />
+          <DesktopNav />
+          <MobileNav />
+        </div>
+      </div>
+    </nav>
+  );
+}
