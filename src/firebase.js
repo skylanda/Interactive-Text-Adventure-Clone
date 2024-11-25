@@ -1,0 +1,25 @@
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+//import { getAnalytics } from "firebase/analytics";
+import { getAuth } from "firebase/auth"
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyArbVuvVAV2CBdzOOkWnRg1yLageirhE3c",
+  authDomain: "group7-3f364.firebaseapp.com",
+  databaseURL: "https://group7-3f364-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "group7-3f364",
+  storageBucket: "group7-3f364.firebasestorage.app",
+  messagingSenderId: "530290821616",
+  appId: "1:530290821616:web:a78f1e19e26bd1449d3535",
+  measurementId: "G-KWRGXZ7VV8"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+//const analytics = getAnalytics(app);
+const auth = getAuth(app)
+export {auth}
