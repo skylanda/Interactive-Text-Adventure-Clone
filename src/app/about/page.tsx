@@ -12,7 +12,7 @@ export default function Page() {
       </section>
       <section className="mb-4">
         <h2 className="text-3xl font-semibold">Future of the Game</h2>
-        <p className="text-xl mt-2">We are planning to expand Confinement with new levels, more complex puzzles, and additional character backstories. Stay tuned for multiplayer modes and community-driven content!</p>
+        <p className="text-xl mt-2">We are planning to expand Confinement with new levels, more complex puzzles, and additional character backstories. Stay tuned for community-driven content!</p>
       </section>
       <section className="mb-4 flex justify-center">
         <img src="https://www.aclu-in.org/sites/default/files/styles/featured_image_580x386/public/field_image/dark_jail_cell.jpeg?itok=RlrVd2fQ" alt="Jail Cell Image" />
