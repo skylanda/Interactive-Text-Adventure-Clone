@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { auth } from "../../firebase";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import "../../authentication/signup.css";
+import Link from 'next/link';
 //import styles from './SignUp.css';
 
 const SignUp = () => {
@@ -77,6 +78,9 @@ const SignUp = () => {
           required
         />
         <button type="submit">Sign Up</button>
+        <p className="login-link">
+          Already have an account? <Link href="/login">Login here</Link>
+        </p>
       </form>
     </div>
   )
