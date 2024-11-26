@@ -7,7 +7,7 @@ describe('Page component', () => {
     const { getByText } = render(<Page />);
     expect(getByText('Confinement Statistics')).toBeInTheDocument();
     expect(getByText('Current Run')).toBeInTheDocument();
-    expect(getByText('Lifetime Statistics')).toBeInTheDocument();
+    expect(getByText('Lifetime')).toBeInTheDocument();
     expect(getByText('Global Stats')).toBeInTheDocument();
   });
 }); 
