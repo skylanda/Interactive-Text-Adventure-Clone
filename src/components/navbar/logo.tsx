@@ -7,7 +7,7 @@ import Link from "next/link";
 export function Logo() {
   return (
     <div className="flex flex-shrink-0 items-center">
-      <Link href="/" className="text-xl font-bold text-gray-800">
+      <Link href="/" className="text-xl font-bold">
         The Game
       </Link>
     </div>

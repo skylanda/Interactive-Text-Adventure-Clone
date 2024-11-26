@@ -20,7 +20,7 @@ export function MobileNav() {
         {/* Sheet trigger */}
         <SheetTrigger asChild>
           <button
-            className="text-gray-600 hover:text-gray-900 focus:outline-none"
+            className="hover:text-gray-400 focus:outline-none"
             aria-label="Toggle menu"
           >
             <Menu className="h-6 w-6" />
@@ -28,13 +28,16 @@ export function MobileNav() {
         </SheetTrigger>
 
         {/* Sheet content */}
-        <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+        <SheetContent
+          side="right"
+          className="w-[300px] border-gray-700 bg-gray-800 sm:w-[400px]"
+        >
           <nav className="mt-6 flex flex-col space-y-4">
             {navigationItems.map((item) => (
               <SheetClose key={item.href} asChild>
                 <Link
                   href={item.href}
-                  className="text-lg text-gray-600 hover:text-gray-900"
+                  className="text-lg text-gray-300 hover:text-gray-400"
                 >
                   {item.label}
                 </Link>
