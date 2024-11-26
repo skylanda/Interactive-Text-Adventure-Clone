@@ -1,8 +1,8 @@
 import React,{useState} from 'react'
-import { auth } from "src/firebase";
+import { auth } from "src/firebase.ts";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 
-const SignIn = () => {
+const SignUp = () => {
   const [email,SetEmail] = useState("");
   const [password,SetPassword] = useState("");
 
@@ -38,4 +38,5 @@ const SignIn = () => {
     </div>
   )
 }
-export default SignIn;
+export default SignUp;
+
