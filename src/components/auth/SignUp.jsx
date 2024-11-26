@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-import { auth } from "src/firebase.ts";
+import { auth } from "../../firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 
 const SignUp = () => {
@@ -24,12 +24,12 @@ const SignUp = () => {
         <h1>Sign Up</h1>
         <input type="email" placeholder='Enter your email'
                value={email}
-               onChange={(e) => setEmail(e.target.value)}
+               onChange={(e) => SetEmail(e.target.value)}
 
         ></input>
         <input type="password" placeholder='Enter your password'
                value={password}
-               onChange={(e) => setPassword(e.target.value)}
+               onChange={(e) => SetPassword(e.target.value)}
         ></input>
         <button type="submit">Sign Up</button>
       </form>
