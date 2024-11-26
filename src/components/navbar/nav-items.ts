@@ -12,5 +12,6 @@ export interface NavItem {
 export const navigationItems: NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/statistics", label: "Statistics" },
+  { href: "/achievements", label: "Achievements" },
   { href: "/about", label: "About" },
 ];
