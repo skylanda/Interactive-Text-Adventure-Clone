@@ -12,7 +12,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
+        background: "#1f2937",
         foreground: "var(--foreground)",
       },
       borderRadius: {
