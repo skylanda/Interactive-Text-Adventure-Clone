@@ -7,9 +7,14 @@ import { navigationItems } from "./nav-items";
  */
 export function DesktopNav() {
   return (
-    <div className="hidden items-center space-x-8 md:flex">
+    <div data-testid="desktop-nav" className="hidden items-center space-x-8 md:flex">
       {navigationItems.map((item) => (
-        <Link key={item.href} href={item.href} className="hover:text-gray-400">
+        <Link 
+          key={item.href} 
+          href={item.href} 
+          className="hover:text-gray-400"
+          data-testid={`desktop-nav-link-${item.label.toLowerCase()}`}
+        >
           {item.label}
         </Link>
       ))}

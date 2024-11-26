@@ -15,11 +15,12 @@ import { navigationItems } from "./nav-items";
  */
 export function MobileNav() {
   return (
-    <div className="flex items-center md:hidden">
+    <div data-testid="mobile-nav" className="flex items-center md:hidden">
       <Sheet>
         {/* Sheet trigger */}
         <SheetTrigger asChild>
           <button
+            data-testid="mobile-nav-trigger"
             className="hover:text-gray-400 focus:outline-none"
             aria-label="Toggle menu"
           >
@@ -31,6 +32,7 @@ export function MobileNav() {
         <SheetContent
           side="right"
           className="w-[300px] border-gray-700 bg-gray-800 sm:w-[400px]"
+          data-testid="mobile-nav-content"
         >
           <nav className="mt-6 flex flex-col space-y-4">
             {navigationItems.map((item) => (
@@ -38,6 +40,7 @@ export function MobileNav() {
                 <Link
                   href={item.href}
                   className="text-lg text-gray-300 hover:text-gray-400"
+                  data-testid={`mobile-nav-link-${item.label.toLowerCase()}`}
                 >
                   {item.label}
                 </Link>

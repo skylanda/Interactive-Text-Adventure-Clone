@@ -10,7 +10,7 @@ import { MobileNav } from "./mobile-nav";
  */
 export default function NavBar() {
   return (
-    <nav className="fixed z-50 w-full bg-gray-900 shadow-sm">
+    <nav data-testid="navbar" className="fixed z-50 w-full bg-gray-900 shadow-sm">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 justify-between">
           <Logo />
