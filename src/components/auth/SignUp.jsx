@@ -1,8 +1,8 @@
-import React, { useState } from 'react'
+import React, { useState } from "react";
 import { auth } from "../../firebase";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import "../../authentication/signup.css";
-import Link from 'next/link';
+import Link from "next/link";
 //import styles from './SignUp.css';
 
 const SignUp = () => {
@@ -16,7 +16,7 @@ const SignUp = () => {
   const signUp = (e) => {
     e.preventDefault();
     setError("");
-    
+
     if (password !== confirmPassword) {
       setError("Passwords do not match!");
       return;
@@ -25,7 +25,7 @@ const SignUp = () => {
     createUserWithEmailAndPassword(auth, email, password)
       .then((userCredential) => {
         return updateProfile(userCredential.user, {
-          displayName: username
+          displayName: username,
         });
       })
       .then(() => {
@@ -42,37 +42,37 @@ const SignUp = () => {
       <form className="form" onSubmit={signUp}>
         <h1>Sign Up</h1>
         {error && <p className="error-message">{error}</p>}
-        <input 
-          type="text" 
-          placeholder='Enter your username'
+        <input
+          type="text"
+          placeholder="Enter your username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           required
         />
-        <input 
-          type="email" 
-          placeholder='Enter your email'
+        <input
+          type="email"
+          placeholder="Enter your email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
-        <input 
-          type="password" 
-          placeholder='Enter your password'
+        <input
+          type="password"
+          placeholder="Enter your password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-        <input 
-          type="password" 
-          placeholder='Confirm your password'
+        <input
+          type="password"
+          placeholder="Confirm your password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
         />
-        <input 
-          type="date" 
-          placeholder='Date of Birth'
+        <input
+          type="date"
+          placeholder="Date of Birth"
           value={dateOfBirth}
           onChange={(e) => setDateOfBirth(e.target.value)}
           required
@@ -83,8 +83,7 @@ const SignUp = () => {
         </p>
       </form>
     </div>
-  )
-}
+  );
+};
 
 export default SignUp;
-
