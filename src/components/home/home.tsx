@@ -11,10 +11,8 @@ const Home = () => {
 
   useEffect(() => {
     const initializeGame = async () => {
-      // Seed initial data
       await seedData();
 
-      // Fetch the game data from Firebase
       fetchGameData((data) => {
         setGameData(data);
       });
@@ -26,6 +24,9 @@ const Home = () => {
   const playNextScene = () => {
     if (gameData.length > 0 && currentSceneIndex < gameData.length - 1) {
       setCurrentSceneIndex(currentSceneIndex + 1);
+      setTimeout(() => {
+        audioRef.current?.play();
+      }, 100);
     }
   };
 
@@ -47,7 +48,7 @@ const Home = () => {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-24">
       <h1 className="mb-8 scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl">
-        Game Scene
+        Confinement
       </h1>
 
       {currentScene ? (
@@ -55,7 +56,13 @@ const Home = () => {
           <h3 className="mb-4 text-2xl font-semibold">
             Scene {currentScene.scene}
           </h3>
-          <audio ref={audioRef} controls className="mb-4 w-full" autoPlay>
+          <audio
+            key={currentSceneIndex}
+            ref={audioRef}
+            controls
+            className="mb-4 w-full"
+            autoPlay
+          >
             <source src={currentScene.audio} type="audio/mp3" />
             Your browser does not support the audio element.
           </audio>
