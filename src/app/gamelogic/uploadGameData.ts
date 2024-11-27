@@ -1,15 +1,21 @@
 import { ref, set, get } from "firebase/database";
 import { database } from "../../firebase";
 
+// Function to seed initial game data into Firebase database
 export const seedData = async (): Promise<void> => {
+  // Reference to the 'game' node in the Firebase database
   const gameRef = ref(database, "game");
 
+  // Check if the game data already exists
   const snapshot = await get(gameRef);
   if (snapshot.exists()) {
+    // Log a message and exit if data already exists, to avoid overwriting
     console.log("Game data already exists in the database. Skipping seed.");
     return;
   }
 
+  // Define the initial game data
+  // Each scene has an ID, audio file path, and a transcription text
   const initialData = {
     1: {
       scene: 1,
@@ -29,6 +35,8 @@ export const seedData = async (): Promise<void> => {
     },
   };
 
+  // Write the initial data to the Firebase database
   await set(gameRef, initialData);
+  // Log a success message
   console.log("Game data seeded successfully.");
 };
