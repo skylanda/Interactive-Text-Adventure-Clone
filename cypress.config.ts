@@ -5,5 +5,6 @@ export default defineConfig({
     baseUrl: "http://localhost:3000",
     supportFile: false,
     specPattern: "__test__/**/*.cy.{js,jsx,ts,tsx}",
+    experimentalRunAllSpecs: true,
   },
 });
