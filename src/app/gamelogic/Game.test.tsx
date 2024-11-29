@@ -16,10 +16,17 @@ describe("Home component", () => {
   it("hides the start game button and shows audio controls when game starts", async () => {
     const { getByText, queryByText, container } = render(<Home />);
     fireEvent.click(getByText("Start Game"));
-    await waitFor(() => {
-      expect(queryByText("Start Game")).not.toBeInTheDocument();
-      expect(container.querySelector("audio")).toBeInTheDocument();
-    });
+
+    await waitFor(
+      () => {
+        const audioElement = container.querySelector("audio");
+        const sourceElement = audioElement?.querySelector("source");
+        expect(queryByText("Start Game")).not.toBeInTheDocument();
+        expect(audioElement).toBeInTheDocument();
+        expect(sourceElement?.getAttribute("src")).toBeTruthy(); // Check source element's src attribute
+      },
+      { timeout: 3000 },
+    );
   });
 
   it("displays the correct scene transcription after game starts", async () => {
