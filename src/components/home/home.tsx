@@ -74,8 +74,8 @@ const Home = () => {
         </button>
       ) : (
         // Display the conversation style scenes
-        <div className="w-full max-w-2xl rounded-md border bg-gray-800 p-6 shadow-lg flex flex-col justify-between h-full">
-          <div className="flex-grow overflow-y-auto mb-4">
+        <div className="w-full max-w-2xl rounded-md border bg-gray-800 p-6 shadow-lg flex flex-col justify-between h-[600px]">
+          <div className="flex-grow overflow-y-auto mb-4" style={{ maxHeight: '800px' }}>
             {gameData.slice(0, currentSceneIndex + 1).map((scene, index) => (
               <div
                 key={index}
