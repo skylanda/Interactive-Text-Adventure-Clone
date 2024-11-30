@@ -3,6 +3,7 @@ import { getUserStatistics } from "@/lib/functions/statistics/get-user-statistic
 import { UserStatistics } from "@/lib/functions/statistics/types";
 import StatCards from "./stat-cards";
 import SessionsStats from "./sessions-stats";
+import CommandsUsageSummary from "./commands-usage-summary";
 
 // TODO: Replace with actual user ID from authentication when implemented
 
@@ -26,7 +27,7 @@ export default function PersonalStats() {
   }, []);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <div>
         <h2 className="text-3xl font-bold tracking-tight">
           Personal Statistics
@@ -37,10 +38,22 @@ export default function PersonalStats() {
       </div>
       <StatCards stats={stats} isLoading={isLoading} />
 
-      <div>
-        <p className="text-2xl">Your sessions</p>
+      <div className="space-y-4">
+        <div>
+          <p className="text-2xl">Command Usage Summary</p>
+        </div>
+        <CommandsUsageSummary
+          commandUsageSummary={stats?.commandUsageSummary}
+          isLoading={isLoading}
+        />
       </div>
-      <SessionsStats sessions={stats?.sessions} isLoading={isLoading} />
+
+      <div className="space-y-4">
+        <div>
+          <p className="text-2xl">Sessions History</p>
+        </div>
+        <SessionsStats sessions={stats?.sessions} isLoading={isLoading} />
+      </div>
     </div>
   );
 }

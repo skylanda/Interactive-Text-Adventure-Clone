@@ -30,6 +30,15 @@ export type TimePlayed = {
   minutes: number;
 };
 
+export type CommandUsageSummary = {
+  sceneID: number;
+  commands: {
+    name: string;
+    description: string;
+    count: number;
+  }[];
+};
+
 /**
  * Comprehensive statistics about a user's gaming activity
  */
@@ -38,4 +47,5 @@ export interface UserStatistics {
   totalSessionsPlayed: number;
   averageSessionDuration: TimePlayed;
   sessions: SessionsPlayed;
+  commandUsageSummary: CommandUsageSummary[];
 }

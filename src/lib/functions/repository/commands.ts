@@ -5,6 +5,7 @@ export type Command = {
   id: number;
   name: string;
   description: string;
+  sceneId: number | undefined;
 };
 
 export type CommandsList = Command[];

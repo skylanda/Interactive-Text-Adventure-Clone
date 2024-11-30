@@ -62,7 +62,7 @@ export default function Page() {
 
       <Stats />
 
-      <section className="my-4">
+      {/* <section className="my-4">
         <h2 className="text-3xl font-semibold">Current Run</h2>
         <p className="mt-2 text-xl">
           Your stats for the current run of Confinement
@@ -192,7 +192,7 @@ export default function Page() {
             </button>
           </div>
         </div>
-      )}
+      )} */}
     </div>
   );
 }
