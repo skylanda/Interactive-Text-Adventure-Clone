@@ -1,0 +1,41 @@
+/**
+ * Represents a command used during a game session
+ */
+export type CommandsUsed = {
+  name: string;
+  description: string;
+  timestamp: string;
+};
+
+/**
+ * Represents a single gaming session played by a user
+ */
+export type SessionPlayed = {
+  startTime: string;
+  endTime: string;
+  timeSpent: number;
+  commandsUsed: CommandsUsed[];
+};
+
+/**
+ * Collection of gaming sessions that a user has played
+ */
+export type SessionsPlayed = SessionPlayed[];
+
+/**
+ * Represents the time spent in hours and minutes
+ */
+export type TimePlayed = {
+  hours: number;
+  minutes: number;
+};
+
+/**
+ * Comprehensive statistics about a user's gaming activity
+ */
+export interface UserStatistics {
+  totalTimePlayed: TimePlayed;
+  totalSessionsPlayed: number;
+  averageSessionDuration: number;
+  sessions: SessionsPlayed;
+}
