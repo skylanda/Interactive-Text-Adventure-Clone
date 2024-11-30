@@ -13,7 +13,7 @@ export type CommandsUsed = {
 export type SessionPlayed = {
   startTime: string;
   endTime: string;
-  timeSpent: number;
+  timeSpent: TimePlayed;
   commandsUsed: CommandsUsed[];
 };
 
@@ -36,6 +36,6 @@ export type TimePlayed = {
 export interface UserStatistics {
   totalTimePlayed: TimePlayed;
   totalSessionsPlayed: number;
-  averageSessionDuration: number;
+  averageSessionDuration: TimePlayed;
   sessions: SessionsPlayed;
 }
