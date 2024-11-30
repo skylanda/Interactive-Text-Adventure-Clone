@@ -2,7 +2,7 @@ import { Session } from "../repository/sessions";
 import { CommandsList } from "../repository/commands";
 import { CommandUsageList } from "../repository/command-usage";
 import { CommandsUsed, SessionPlayed } from "./types";
-import { calculateTimeSpent } from "./utils";
+import { calculateTimeSpent, convertMillisecondsToTime } from "./utils";
 
 /**
  * Processes command usage data for a specific session
@@ -44,7 +44,9 @@ export const processSession = (
   commandUsage: CommandUsageList,
   commands: CommandsList,
 ): SessionPlayed => {
-  const timeSpent = calculateTimeSpent(session.startTime, session.endTime);
+  const timeSpent = convertMillisecondsToTime(
+    calculateTimeSpent(session.startTime, session.endTime),
+  );
   const sessionCommands = processCommandUsage(
     commandUsage,
     commands,

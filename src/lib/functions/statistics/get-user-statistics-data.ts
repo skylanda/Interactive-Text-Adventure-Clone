@@ -36,9 +36,10 @@ export async function getUserStatistics(
   return {
     totalTimePlayed: convertMillisecondsToTime(totalTimePlayedMs),
     totalSessionsPlayed: userSessions.length,
-    averageSessionDuration: userSessions.length
-      ? totalTimePlayedMs / userSessions.length
-      : 0,
+    averageSessionDuration:
+      userSessions.length === 0
+        ? { hours: 0, minutes: 0 }
+        : convertMillisecondsToTime(totalTimePlayedMs / userSessions.length),
     sessions: processedSessions,
   };
 }
