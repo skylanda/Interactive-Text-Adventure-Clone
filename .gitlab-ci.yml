@@ -31,3 +31,5 @@ test:merge_requests:
   <<: *test_definition
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "development" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main") && $CI_MERGE_REQUEST_DRAFT == "false"
+      when: always
+    - when: never
