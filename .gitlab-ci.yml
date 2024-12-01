@@ -12,7 +12,7 @@ cache:
 variables:
   NEXT_TELEMETRY_DISABLED: 1
 
-.test_template: &test_definition
+test:merge_requests:
   stage: test
   script:
     - npm ci
@@ -26,9 +26,5 @@ variables:
       coverage_report:
         coverage_format: cobertura
         path: coverage/cobertura-coverage.xml
-
-test:merge_requests:
-  script:
-    - echo "This job runs in merge request pipelines"
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
