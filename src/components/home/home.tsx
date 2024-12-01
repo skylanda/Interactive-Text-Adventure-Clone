@@ -42,6 +42,13 @@ const Home = () => {
     }
   };
 
+  // Function to handle user input
+  const handleUserInput = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.target.value;
+    setUserInput(input);
+    console.log('User Input:', input);
+  };
+
   // Effect to handle audio play end event
   useEffect(() => {
     const audio = audioRef.current;
@@ -106,7 +113,7 @@ const Home = () => {
             <input
               type="text"
               value={userInput}
-              onChange={(e) => setUserInput(e.target.value)}
+              onChange={handleUserInput}
               placeholder="Enter your response here"
               className="flex-grow rounded-md p-2 text-black mr-4"
             />
