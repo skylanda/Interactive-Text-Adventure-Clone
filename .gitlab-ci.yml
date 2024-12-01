@@ -1,11 +1,5 @@
 image: node:18
 
-workflow:
-  rules:
-    - if: $CI_MERGE_REQUEST_EVENT_TYPE == "merge_request_ready"
-      when: always
-    - when: never
-
 stages:
   - test
 
