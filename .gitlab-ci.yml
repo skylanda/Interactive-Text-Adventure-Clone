@@ -30,13 +30,14 @@ variables:
 test:merge_requests:
   <<: *test_definition
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "development" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main") && $CI_MERGE_REQUEST_DRAFT == "false"
+    - if: $CI_MERGE_REQUEST_EVENT_TYPE == "marked_as_ready"
       when: always
     - when: never
 
 skip_test:
   stage: test
   script:
-    - echo "Skipping tests - This pipeline only runs on non-draft merge requests to development or main branches"
+    - echo "Skipping tests - Pipeline will run when merge request is marked as ready"
   rules:
-    - when: always
+    - if: $CI_MERGE_REQUEST_EVENT_TYPE != "marked_as_ready"
+      when: always
