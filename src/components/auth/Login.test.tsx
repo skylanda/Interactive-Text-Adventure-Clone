@@ -50,9 +50,12 @@ describe("Login Component", () => {
   // Test 2: Verify email validation
   test("validates email format", async () => {
     render(<Login />);
-    // Simulate typing an invalid email
+    // Simulate typing an invalid email and a valid password
     const emailInput = screen.getByPlaceholderText("Email address");
+    const passwordInput = screen.getByPlaceholderText("Password");
+
     await userEvent.type(emailInput, "invalid-email");
+    await userEvent.type(passwordInput, "password123");
 
     // Submit form and check for validation message
     fireEvent.submit(screen.getByRole("button", { name: /sign in/i }));
