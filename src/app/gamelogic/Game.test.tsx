@@ -34,7 +34,7 @@ describe("Home component", () => {
     fireEvent.click(getByText("Start Game"));
     await waitFor(() => {
       expect(container.querySelector("audio")).toBeInTheDocument();
-      expect(getByText("Scene 1")).toBeInTheDocument(); // Assuming 'Scene 1' is part of the first scene's data
+      expect(getByText("*Police Sirens*")).toBeInTheDocument();
     });
   });
 });
