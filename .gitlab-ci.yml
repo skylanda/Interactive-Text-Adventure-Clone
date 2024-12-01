@@ -27,4 +27,4 @@ test:merge_requests:
         coverage_format: cobertura
         path: coverage/cobertura-coverage.xml
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_EVENT_TYPE == 'merge_request_ready'
