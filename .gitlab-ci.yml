@@ -33,3 +33,10 @@ test:merge_requests:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "development" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main") && $CI_MERGE_REQUEST_DRAFT == "false"
       when: always
     - when: never
+
+skip_test:
+  stage: test
+  script:
+    - echo "Skipping tests - This pipeline only runs on non-draft merge requests to development or main branches"
+  rules:
+    - when: always
