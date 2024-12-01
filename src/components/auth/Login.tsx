@@ -4,20 +4,30 @@ import { signInWithEmailAndPassword } from "firebase/auth"; // Firebase method f
 import Link from "next/link"; // Link component for navigation in Next.js
 import { useRouter } from "next/navigation"; // Router for programmatic navigation in Next.js
 
-// Login Component
+// Login Component: Handles user authentication with email and password
 const Login = () => {
-  // State variables for managing user input and feedback messages
-  const [email, setEmail] = useState(""); // Stores the email input
-  const [password, setPassword] = useState(""); // Stores the password input
-  const [error, setError] = useState(""); // Stores error messages
-  const [success, setSuccess] = useState(false); // Indicates successful login
-  const router = useRouter(); // Router instance for navigation
+  // State Management
+  const [email, setEmail] = useState(""); // Stores user's email input
+  const [password, setPassword] = useState(""); // Stores user's password input
+  const [error, setError] = useState(""); // Manages error message display
+  const [success, setSuccess] = useState(false); // Controls success message visibility
+  const router = useRouter(); // Next.js router for navigation after login
 
+  /**
+   * Validates email format using regex
+   * @param email - The email address to validate
+   * @returns boolean indicating if email format is valid
+   */
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   };
 
+  /**
+   * Maps Firebase authentication errors to user-friendly messages
+   * @param error - The Firebase authentication error object
+   * @returns A user-friendly error message string
+   */
   const handleFirebaseError = (error: any) => {
     switch (error.code) {
       case "auth/user-not-found":
@@ -37,13 +47,16 @@ const Login = () => {
     }
   };
 
-  // Function to handle login form submission
+  /**
+   * Handles form submission and authentication process
+   * @param e - Form submission event
+   */
   const login = async (e: React.FormEvent) => {
-    e.preventDefault(); // Prevents default form submission behavior
-    setError(""); // Clears previous error messages
-    setSuccess(false); // Resets success state
+    e.preventDefault(); // Prevent default form submission
+    setError(""); // Clear any existing errors
+    setSuccess(false); // Reset success state
 
-    // Basic validation
+    // Form validation checks
     if (!email || !password) {
       setError("Please fill in all fields");
       return;
@@ -60,45 +73,52 @@ const Login = () => {
     }
 
     try {
+      // Attempt Firebase authentication
       await signInWithEmailAndPassword(auth, email, password);
-      setSuccess(true);
+      setSuccess(true); // Show success message
+      // Redirect to home page after brief delay
       setTimeout(() => {
         router.push("/");
       }, 1500);
     } catch (error: any) {
+      // Handle authentication errors
       const errorMessage = handleFirebaseError(error);
       setError(errorMessage);
-      console.log(error);
+      console.log(error); // Log error for debugging
     }
   };
 
-  // Component JSX structure
+  // Component UI Render
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-900 px-4 py-12 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8">
+        {/* Login Form Header */}
         <div>
-          {/* Header */}
           <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-white">
             Sign in to your account
           </h2>
         </div>
-        {/* Login Form */}
+
+        {/* Main Login Form */}
         <form className="mt-8 space-y-6" onSubmit={login}>
-          {/* Error message display */}
+          {/* Error Alert Display */}
           {error && (
             <div className="rounded-md bg-red-500 p-4 text-sm text-white">
               {error}
             </div>
           )}
-          {/* Success message display */}
+
+          {/* Success Alert Display */}
           {success && (
             <div className="rounded-md bg-green-500 p-4 text-sm text-white">
               Successfully logged in! Redirecting...
             </div>
           )}
+
+          {/* Form Input Fields Container */}
           <div className="space-y-4 rounded-md shadow-sm">
+            {/* Email Input Field */}
             <div>
-              {/* Email input */}
               <label htmlFor="email" className="sr-only">
                 Email address
               </label>
@@ -109,11 +129,12 @@ const Login = () => {
                 className="relative block w-full rounded-md border-0 bg-gray-800 p-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500"
                 placeholder="Email address"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)} // Updates email state on change
+                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
+
+            {/* Password Input Field */}
             <div>
-              {/* Password input */}
               <label htmlFor="password" className="sr-only">
                 Password
               </label>
@@ -124,12 +145,12 @@ const Login = () => {
                 className="relative block w-full rounded-md border-0 bg-gray-800 p-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500"
                 placeholder="Password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)} // Updates password state on change
+                onChange={(e) => setPassword(e.target.value)}
               />
             </div>
           </div>
 
-          {/* Submit button */}
+          {/* Submit Button */}
           <div>
             <button
               type="submit"
@@ -139,7 +160,8 @@ const Login = () => {
             </button>
           </div>
         </form>
-        {/* Link to sign up page */}
+
+        {/* Sign Up Link Section */}
         <div className="text-center text-sm text-gray-400">
           Don't have an account?{" "}
           <Link
@@ -154,4 +176,4 @@ const Login = () => {
   );
 };
 
-export default Login; // Exports the component for use in other parts of the application
+export default Login;
