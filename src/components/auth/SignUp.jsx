@@ -1,104 +1,134 @@
-import React, { useState } from "react"; // Import React and useState for managing component state.
-import { auth } from "../../firebase"; // Import the Firebase auth object.
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth"; // Import Firebase methods for user authentication and profile updates.
-import "../../authentication/signup.css"; // Import CSS for styling the sign-up form.
-import Link from "next/link"; // Import Link from Next.js for navigation.
+import React, { useState } from "react"; // Import React and useState hook for component state management
+import { auth } from "../../firebase"; // Import Firebase authentication instance
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth"; // Firebase auth methods
+import "../../authentication/signup.css"; // Import component styles
+import Link from "next/link"; // Next.js Link component for client-side navigation
+import { useRouter } from "next/navigation"; // Next.js router for programmatic navigation
 
-// SignUp functional component definition
+/**
+ * SignUp Component
+ * Handles user registration functionality with Firebase Authentication
+ * @returns {JSX.Element} The SignUp form component
+ */
 const SignUp = () => {
-  // State hooks for managing form inputs and error messages.
-  const [email, setEmail] = useState(""); // State for email input.
-  const [password, setPassword] = useState(""); // State for password input.
-  const [confirmPassword, setConfirmPassword] = useState(""); // State for confirming the password.
-  const [username, setUsername] = useState(""); // State for username input.
-  const [dateOfBirth, setDateOfBirth] = useState(""); // State for date of birth input.
-  const [error, setError] = useState(""); // State for error messages.
+  // State management using useState hooks
+  const [email, setEmail] = useState(""); // Email input state
+  const [password, setPassword] = useState(""); // Password input state
+  const [confirmPassword, setConfirmPassword] = useState(""); // Password confirmation state
+  const [username, setUsername] = useState(""); // Username input state
+  const [dateOfBirth, setDateOfBirth] = useState(""); // Date of birth input state
+  const [error, setError] = useState(""); // Error message state
+  const [success, setSuccess] = useState(false); // Success message state
+  const router = useRouter(); // Initialize Next.js router
 
-  // Handler for form submission
+  /**
+   * Handle form submission for user registration
+   * @param {React.FormEvent} e - Form submission event
+   */
   const signUp = (e) => {
-    e.preventDefault(); // Prevent default form submission behavior (page refresh).
-    setError(""); // Clear any previous error messages.
+    e.preventDefault(); // Prevent default form submission
+    setError(""); // Clear any existing error messages
+    setSuccess(false); // Reset success state
 
-    // Check if passwords match
+    // Validate password match
     if (password !== confirmPassword) {
-      setError("Passwords do not match!"); // Set error message if passwords do not match.
-      return; // Exit the function to prevent further execution.
+      setError("Passwords do not match!");
+      return;
     }
 
-    // Create a new user using Firebase Authentication
+    // Create new user account with Firebase
     createUserWithEmailAndPassword(auth, email, password)
       .then((userCredential) => {
-        // Update the user's profile with the provided username.
+        // Update user profile with username after successful registration
         return updateProfile(userCredential.user, {
           displayName: username,
         });
       })
       .then(() => {
-        // Log a success message when the profile is updated.
-        console.log("Profile updated successfully");
+        // Handle successful registration
+        setSuccess(true); // Show success message
+        // Redirect to login page after 2 second delay
+        setTimeout(() => {
+          router.push("/login");
+        }, 2000);
       })
       .catch((error) => {
-        // Handle errors during the authentication process.
-        setError(error.message); // Display error message to the user.
-        console.log(error); // Log the error for debugging purposes.
+        // Handle registration errors
+        setError(error.message); // Display error message
+        console.log(error); // Log error for debugging
       });
   };
 
-  // JSX structure for the SignUp component
   return (
     <div className="signInContainer">
-      {" "}
-      {/* Container for the sign-up form */}
       <form className="form" onSubmit={signUp}>
-        {" "}
-        {/* Form with a submit handler */}
-        <h1>Sign Up</h1> {/* Form title */}
-        {error && <p className="error-message">{error}</p>}{" "}
-        {/* Display error message if any */}
+        <h1>Sign Up</h1>
+
+        {/* Conditional error message display */}
+        {error && <p className="error-message">{error}</p>}
+
+        {/* Conditional success message display */}
+        {success && (
+          <p className="success-message">
+            Account created successfully! Redirecting to login...
+          </p>
+        )}
+
+        {/* Username input field */}
         <input
           type="text"
           placeholder="Enter your username"
-          value={username} // Controlled input bound to username state.
-          onChange={(e) => setUsername(e.target.value)} // Update username state on input change.
-          required // Make the field mandatory.
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
         />
+
+        {/* Email input field */}
         <input
           type="email"
           placeholder="Enter your email"
-          value={email} // Controlled input bound to email state.
-          onChange={(e) => setEmail(e.target.value)} // Update email state on input change.
-          required // Make the field mandatory.
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
         />
+
+        {/* Password input field */}
         <input
           type="password"
           placeholder="Enter your password"
-          value={password} // Controlled input bound to password state.
-          onChange={(e) => setPassword(e.target.value)} // Update password state on input change.
-          required // Make the field mandatory.
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
         />
+
+        {/* Password confirmation field */}
         <input
           type="password"
           placeholder="Confirm your password"
-          value={confirmPassword} // Controlled input bound to confirmPassword state.
-          onChange={(e) => setConfirmPassword(e.target.value)} // Update confirmPassword state on input change.
-          required // Make the field mandatory.
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          required
         />
+
+        {/* Date of birth input field */}
         <input
           type="date"
           placeholder="Date of Birth"
-          value={dateOfBirth} // Controlled input bound to dateOfBirth state.
-          onChange={(e) => setDateOfBirth(e.target.value)} // Update dateOfBirth state on input change.
-          required // Make the field mandatory.
+          value={dateOfBirth}
+          onChange={(e) => setDateOfBirth(e.target.value)}
+          required
         />
-        <button type="submit">Sign Up</button>{" "}
-        {/* Submit button to trigger form submission */}
+
+        {/* Form submission button */}
+        <button type="submit">Sign Up</button>
+
+        {/* Login link for existing users */}
         <p className="login-link">
-          Already have an account? <Link href="/login">Login here</Link>{" "}
-          {/* Link to navigate to the login page */}
+          Already have an account? <Link href="/login">Login here</Link>
         </p>
       </form>
     </div>
   );
 };
 
-export default SignUp; // Export the SignUp component as default.
+export default SignUp; // Export component for use in other parts of the application
