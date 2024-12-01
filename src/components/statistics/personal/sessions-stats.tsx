@@ -79,7 +79,7 @@ function SessionItem({
           <div className="text-lg font-bold">
             {formatDate(session.startTime)}
           </div>
-          <div className="text-md text-gray-400">
+          <div className="text-md text-gray-400" data-testid="session-duration">
             Duration: {session.timeSpent.hours}h {session.timeSpent.minutes}m
           </div>
         </div>
