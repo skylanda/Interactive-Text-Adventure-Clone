@@ -49,3 +49,13 @@ export interface UserStatistics {
   sessions: SessionsPlayed;
   commandUsageSummary: CommandUsageSummary[];
 }
+
+/**
+ * Comressive statistics about all users' gaming activity
+ */
+export interface GlobalStatistics {
+  totalTimePlayed: TimePlayed;
+  totalSessionsPlayed: number;
+  averageSessionDuration: TimePlayed;
+  commandUsageSummary: CommandUsageSummary[];
+}
