@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { fetchGameData, GameData } from "../../app/gamelogic/gameLogic";
 import { seedData } from "../../app/gamelogic/uploadGameData";
 
+
 const Home = () => {
   // State to hold the game data array
   const [gameData, setGameData] = useState<GameData[]>([]);
@@ -20,6 +21,9 @@ const Home = () => {
 
   const [dialogContent, setDialogContent] = useState<string>("");
 
+
+
+
   // Effect to initialize game data when the game starts
   useEffect(() => {
     if (!isGameStarted) return;
@@ -30,7 +34,7 @@ const Home = () => {
       // Fetch game data from the database
       fetchGameData((data) => {
         setGameData(data);
-        console.log("Game data loaded:", data); // Log game data
+
       });
     };
 
@@ -39,17 +43,18 @@ const Home = () => {
 
   // Function to play the next scene
   const playNextScene = () => {
-    console.log("Current scene index:", currentSceneIndex); // Log current scene index
+
     if (gameData.length > 0 && currentSceneIndex < gameData.length - 1) {
-      if(gameData[currentSceneIndex].userInput == false ){ 
-        setCurrentSceneIndex(currentSceneIndex + 1);
-        setTimeout(() => {
-          audioRef.current?.play();
-        }, 100);
-      } else {
-        setUserInputDialog(true);
-        setDialogContent(gameData[currentSceneIndex].transcription);
-      }
+      if(gameData[currentSceneIndex ].userInput == false ){ 
+      
+      setCurrentSceneIndex(currentSceneIndex + 1);
+      setTimeout(() => {
+        audioRef.current?.play();
+      }, 100);
+    } else{
+      setUserInputDialog(true);
+      setDialogContent(gameData[currentSceneIndex].transcription);
+    }
     }
   };
 
@@ -61,10 +66,10 @@ const Home = () => {
   // Function to handle send button click
   const handleSendClick = () => {
    
-    if (userInput.trim() == "yell") {
+    if (userInput.toLowerCase().trim() == "yell") {
       updateGamePath('yell');
       setUserInputDialog(false);
-    } else if (userInput.trim() == "search") {
+    } else if (userInput.toLowerCase().trim() == "search") {
       updateGamePath('search');
       setUserInputDialog(false);
     } else {
@@ -110,7 +115,6 @@ const Home = () => {
     const audio = audioRef.current;
     if (audio) {
       const handleEnded = () => {
-        console.log("Audio ended event triggered"); // Log audio ended event
         playNextScene();
       };
       audio.addEventListener("ended", handleEnded);
@@ -122,6 +126,7 @@ const Home = () => {
 
   // Determine the current scene based on the index
   const currentScene = gameData[currentSceneIndex] || null;
+ 
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-8 bg-gray-900">

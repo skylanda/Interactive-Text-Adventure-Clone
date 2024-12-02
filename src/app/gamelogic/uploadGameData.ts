@@ -47,7 +47,7 @@ export const seedData = async (): Promise<void> => {
     5: {
       scene: 5,
       audio: "/Scene1/SearchYell(2).mp3",
-      transcription:"We can search the room for something, or we can yell for help! What do you reckon?",
+      transcription:"We can \"search\" the room for something, or we can \"yell\" for help! What do you reckon?",
       userInput: true,
       
     },
