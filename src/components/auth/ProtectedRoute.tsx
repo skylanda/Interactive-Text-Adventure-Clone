@@ -12,13 +12,11 @@ export default function ProtectedRoute({
   const { isAuthenticated, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const publicRoutes = ["/login", "/signup", "/about"];
+  const publicRoutes = ["/login", "/signup", "/about", "/auth-required"];
 
   useEffect(() => {
     if (!loading && !isAuthenticated && !publicRoutes.includes(pathname)) {
-      router.push(
-        `/login?message=You must login to use this feature of the website`,
-      );
+      router.push(`/auth-required?from=${encodeURIComponent(pathname)}`);
     }
   }, [isAuthenticated, loading, pathname, router]);
 
