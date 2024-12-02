@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { auth } from "../../firebase"; // Firebase authentication module
 import { signInWithEmailAndPassword } from "firebase/auth"; // Firebase method for signing in
 import Link from "next/link"; // Link component for navigation in Next.js
-import { useRouter } from "next/navigation"; // Router for programmatic navigation in Next.js
+import { useRouter, useSearchParams } from "next/navigation"; // Router for programmatic navigation in Next.js
 
 // Login Component: Handles user authentication with email and password
 const Login = () => {
@@ -12,6 +12,14 @@ const Login = () => {
   const [error, setError] = useState(""); // Manages error message display
   const [success, setSuccess] = useState(false); // Controls success message visibility
   const router = useRouter(); // Next.js router for navigation after login
+  const searchParams = useSearchParams();
+  const message = searchParams.get("message");
+
+  useEffect(() => {
+    if (message) {
+      setError(message);
+    }
+  }, [message]);
 
   /**
    * Validates email format using regex
