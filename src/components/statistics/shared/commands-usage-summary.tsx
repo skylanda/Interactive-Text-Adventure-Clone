@@ -24,8 +24,7 @@ function LoadingSkeleton() {
                   <Skeleton className="h-12 w-32 bg-gray-600" />
                   <Skeleton className="h-12 w-32 bg-gray-600" />
                 </div>
-                <Skeleton className="h-4 w-full bg-gray-600" />{" "}
-                {/* Progress bar */}
+                <Skeleton className="h-4 w-full bg-gray-600" /> {/* Progress bar */}
               </div>
             </div>
           </div>

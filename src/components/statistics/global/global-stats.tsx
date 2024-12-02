@@ -1,6 +1,8 @@
 import { getGlobalStatistics } from "@/lib/functions/statistics/get-global-statistics-data";
 import { GlobalStatistics } from "@/lib/functions/statistics/types";
 import { useEffect, useState } from "react";
+import StatsCards from "../shared/stats-cards";
+import CommandsUsageSummary from "../shared/commands-usage-summary";
 
 export default function GlobalStats() {
   const [stats, setStats] = useState<GlobalStatistics | null>(null);
@@ -21,23 +23,24 @@ export default function GlobalStats() {
     fetchStats();
   }, []);
 
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-
-  if (!stats) {
-    return <div>No statistics found</div>;
-  }
-
-  if (stats) {
-    console.log(stats);
-
-    return (
+  return (
+    <div className="space-y-8">
       <div>
-        <h2>Global Stats</h2>
-        <p>Total Time Played: {stats.totalSessionsPlayed}</p>
-        <p>Total Sessions Played: {stats.averageSessionDuration.hours}</p>
+        <h2 className="text-3xl font-bold tracking-tight">Global Statistics</h2>
+        <p className="text-xl">Overall gaming activity across all players</p>
       </div>
-    );
-  }
+
+      <StatsCards stats={stats} isLoading={isLoading} />
+
+      <div className="space-y-4">
+        <div>
+          <p className="text-xl">Global Choices Summary</p>
+        </div>
+        <CommandsUsageSummary
+          commandUsageSummary={stats?.commandUsageSummary}
+          isLoading={isLoading}
+        />
+      </div>
+    </div>
+  );
 }
