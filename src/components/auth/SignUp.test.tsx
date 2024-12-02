@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react"; // 
 import userEvent from "@testing-library/user-event"; // Import for simulating user events.
 import SignUp from "@/components/auth/SignUp"; // Import the SignUp component to be tested.
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth"; // Import Firebase auth functions for mocking and testing.
+import { useRouter } from "next/navigation";
 
 // Mock the Firebase auth module to simulate its behavior during testing.
 jest.mock("firebase/auth", () => ({
@@ -19,11 +20,21 @@ jest.mock("next/link", () => {
   return ({ children }) => children; // Mocked Link component returns its children directly.
 });
 
+// Mock next/navigation
+jest.mock("next/navigation", () => ({
+  useRouter: jest.fn(),
+}));
+
 // Test suite for the SignUp component
 describe("SignUp Component", () => {
+  const mockRouter = {
+    push: jest.fn(),
+  };
+
   // Clear all mocked functions before each test to ensure clean state.
   beforeEach(() => {
     jest.clearAllMocks();
+    (useRouter as jest.Mock).mockReturnValue(mockRouter);
   });
 
   // Test that the signup form renders correctly.
@@ -170,5 +181,61 @@ describe("SignUp Component", () => {
     const emailInput = screen.getByPlaceholderText("Enter your email");
     await userEvent.type(emailInput, "test@example.com");
     expect(emailInput).toHaveValue("test@example.com");
+  });
+
+  // Add new test for successful signup and redirect
+  test("shows success message and redirects after successful signup", async () => {
+    // Mock successful signup
+    const mockUserCredential = {
+      user: { displayName: null },
+    };
+    (createUserWithEmailAndPassword as jest.Mock).mockResolvedValueOnce(
+      mockUserCredential,
+    );
+    (updateProfile as jest.Mock).mockResolvedValueOnce({});
+
+    render(<SignUp />);
+
+    // Fill in form
+    await userEvent.type(
+      screen.getByPlaceholderText("Enter your username"),
+      "testuser",
+    );
+    await userEvent.type(
+      screen.getByPlaceholderText("Enter your email"),
+      "test@example.com",
+    );
+    await userEvent.type(
+      screen.getByPlaceholderText("Enter your password"),
+      "password123",
+    );
+    await userEvent.type(
+      screen.getByPlaceholderText("Confirm your password"),
+      "password123",
+    );
+    await userEvent.type(
+      screen.getByPlaceholderText("Date of Birth"),
+      "2000-01-01",
+    );
+
+    // Submit form
+    fireEvent.submit(screen.getByRole("button", { name: /sign up/i }));
+
+    // Check for success message
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "Account created successfully! Redirecting to login...",
+        ),
+      ).toBeInTheDocument();
+    });
+
+    // Verify redirect after delay
+    await waitFor(
+      () => {
+        expect(mockRouter.push).toHaveBeenCalledWith("/login");
+      },
+      { timeout: 2500 }, // Slightly longer than the redirect timeout
+    );
   });
 });
