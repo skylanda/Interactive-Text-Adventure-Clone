@@ -7,6 +7,7 @@ import { CommandUsage } from "../../repository/command-usage";
 import { getSessions } from "../../repository/sessions";
 import { getCommands } from "../../repository/commands";
 import { getCommandUsage } from "../../repository/command-usage";
+import { getGlobalStatistics } from "../get-global-statistics-data";
 
 // Mock the repository functions
 jest.mock("../../repository/sessions", () => ({
@@ -218,7 +219,7 @@ describe("Statistics Processing", () => {
         ],
         commandUsageSummary: [
           {
-            sceneID: 1,
+            sceneID: mockCommand.sceneId,
             commands: [
               {
                 name: "Test Command",
@@ -265,6 +266,94 @@ describe("Statistics Processing", () => {
       expect(result.totalSessionsPlayed).toBe(1);
       expect(result.sessions).toHaveLength(1);
       expect(result.sessions[0].startTime).toBe("2024-01-01T10:00:00Z");
+    });
+  });
+
+  describe("getGlobalStatistics", () => {
+    beforeEach(() => {
+      // Reset all mocks
+      jest.clearAllMocks();
+
+      // Setup default mock implementations with the correct mock data
+      (getSessions as jest.Mock).mockResolvedValue([
+        {
+          id: 1,
+          userId: mockUserId,
+          startTime: "2024-01-01T10:00:00Z",
+          endTime: "2024-01-01T11:30:00Z",
+        },
+        {
+          id: 2,
+          userId: "user456",
+          startTime: "2024-01-01T12:00:00Z",
+          endTime: "2024-01-01T13:30:00Z",
+        },
+      ]);
+      (getCommands as jest.Mock).mockResolvedValue([
+        {
+          id: 1,
+          name: "Test Command",
+          description: "A test command",
+          sceneId: 1,
+        },
+      ]);
+      (getCommandUsage as jest.Mock).mockResolvedValue([
+        {
+          id: 1,
+          sessionId: 1,
+          commandId: 1,
+          timestamp: "2024-01-01T10:15:00Z",
+          sceneId: mockCommand.sceneId,
+        },
+        {
+          id: 2,
+          sessionId: 2,
+          commandId: 1,
+          timestamp: "2024-01-01T12:15:00Z",
+          sceneId: mockCommand.sceneId,
+        },
+      ]);
+    });
+
+    it("should return complete global statistics", async () => {
+      const result = await getGlobalStatistics();
+
+      expect(result).toEqual({
+        totalSessionsPlayed: 2,
+        totalTimePlayed: { hours: 3, minutes: 0 },
+        averageSessionDuration: { hours: 1, minutes: 30 },
+        commandUsageSummary: [
+          {
+            sceneID: 1,
+            commands: [
+              {
+                name: "Test Command",
+                description: "A test command",
+                count: 2,
+              },
+            ],
+          },
+        ],
+      });
+
+      expect(getSessions).toHaveBeenCalled();
+      expect(getCommands).toHaveBeenCalled();
+      expect(getCommandUsage).toHaveBeenCalled();
+    });
+
+    it("should handle empty data", async () => {
+      (getSessions as jest.Mock).mockResolvedValue([]);
+      (getCommands as jest.Mock).mockResolvedValue([]);
+      (getCommandUsage as jest.Mock).mockResolvedValue([]);
+
+      const result = await getGlobalStatistics();
+
+      expect(result).toEqual({
+        totalSessionsPlayed: 0,
+        totalTimePlayed: { hours: 0, minutes: 0 },
+        averageSessionDuration: { hours: 0, minutes: 0 },
+        commandUsageSummary: [],
+      });
     });
   });
 });
