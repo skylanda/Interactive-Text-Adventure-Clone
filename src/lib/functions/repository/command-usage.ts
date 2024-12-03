@@ -6,7 +6,7 @@ export type CommandUsage = {
   commandId: number;
   sessionId: number;
   timestamp: string;
-  sceneId: number | null;
+  sceneId: number | null | undefined;
 };
 
 export type CommandUsageList = CommandUsage[];

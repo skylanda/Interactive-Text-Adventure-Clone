@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { getUserStatistics } from "@/lib/functions/statistics/get-user-statistics-data";
 import { UserStatistics } from "@/lib/functions/statistics/types";
-import StatCards from "./stat-cards";
+import StatsCards from "../shared/stats-cards";
 import SessionsStats from "./sessions-stats";
-import CommandsUsageSummary from "./commands-usage-summary";
+import CommandsUsageSummary from "../shared/commands-usage-summary";
 
 export default function PersonalStats() {
   const [stats, setStats] = useState<UserStatistics | null>(null);
@@ -32,7 +32,8 @@ export default function PersonalStats() {
         </h2>
         <p className="text-xl">Your gaming performance and progress</p>
       </div>
-      <StatCards stats={stats} isLoading={isLoading} />
+
+      <StatsCards stats={stats} isLoading={isLoading} />
 
       <div className="space-y-4">
         <div>
