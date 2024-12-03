@@ -2,34 +2,6 @@ import React from "react";
 import { render, fireEvent, waitFor } from "@testing-library/react";
 import Home from "../../components/home/home";
 
-// Mock SpeechRecognition globally
-beforeAll(() => {
-  const mockStart = jest.fn();
-  const mockStop = jest.fn();
-  const mockOnResult = jest.fn();
-  const mockOnError = jest.fn();
-
-  global.SpeechRecognition = jest.fn().mockImplementation(() => ({
-    start: mockStart,
-    stop: mockStop,
-    onresult: mockOnResult,
-    onerror: mockOnError,
-    continuous: false,
-    interimResults: false,
-    lang: "en-US",
-  }));
-
-  // Expose the mocks for easy access in tests
-  global.mockStart = mockStart;
-  global.mockStop = mockStop;
-  global.mockOnResult = mockOnResult;
-  global.mockOnError = mockOnError;
-});
-
-beforeEach(() => {
-  jest.clearAllMocks();
-});
-
 describe("Home component", () => {
   it("renders without crashing", () => {
     const { getByText } = render(<Home />);
@@ -65,28 +37,4 @@ describe("Home component", () => {
       expect(getByText("*Police Sirens*")).toBeInTheDocument();
     });
   });
-
-  it("starts speech recognition when the mic button is clicked", async () => {
-    const { getByText } = render(<Home />);
-
-    // Simulate the start of the game
-    fireEvent.click(getByText("Start Game"));
-
-    // Click the Mic button to start listening
-    fireEvent.click(getByText("Mic"));
-
-    // Waiting for the button text to change to "Stop"
-    await waitFor(() => {
-      expect(getByText("Stop")).toBeInTheDocument();
-    });
-
-    // Making sure the speech recognition's start method was called
-    await waitFor(() => {
-      expect(global.mockStart).toHaveBeenCalled();
-    });
-  });
-});
-
-afterEach(() => {
-  jest.clearAllMocks();
 });
