@@ -4,7 +4,6 @@ import { useEffect, useState, useRef } from "react";
 import { fetchGameData, GameData } from "../../app/gamelogic/gameLogic";
 import { seedData } from "../../app/gamelogic/uploadGameData";
 
-
 const Home = () => {
   // State to hold the game data array
   const [gameData, setGameData] = useState<GameData[]>([]);
@@ -50,9 +49,6 @@ const Home = () => {
 
   const [dialogContent, setDialogContent] = useState<string>("");
 
-
-
-
   // Effect to initialize game data when the game starts
   useEffect(() => {
     if (!isGameStarted) return;
@@ -63,7 +59,6 @@ const Home = () => {
       // Fetch game data from the database
       fetchGameData((data) => {
         setGameData(data);
-
       });
     };
 
@@ -72,18 +67,16 @@ const Home = () => {
 
   // Function to play the next scene
   const playNextScene = () => {
-
     if (gameData.length > 0 && currentSceneIndex < gameData.length - 1) {
-      if(gameData[currentSceneIndex ].userInput == false ){ 
-      
-      setCurrentSceneIndex(currentSceneIndex + 1);
-      setTimeout(() => {
-        audioRef.current?.play();
-      }, 100);
-    } else{
-      setUserInputDialog(true);
-      setDialogContent(gameData[currentSceneIndex].transcription);
-    }
+      if (gameData[currentSceneIndex].userInput == false) {
+        setCurrentSceneIndex(currentSceneIndex + 1);
+        setTimeout(() => {
+          audioRef.current?.play();
+        }, 100);
+      } else {
+        setUserInputDialog(true);
+        setDialogContent(gameData[currentSceneIndex].transcription);
+      }
     }
   };
 
@@ -94,49 +87,49 @@ const Home = () => {
 
   // Function to handle send button click
   const handleSendClick = () => {
-   
     if (userInput.toLowerCase().trim() == "yell") {
-      updateGamePath('yell');
+      updateGamePath("yell");
       setUserInputDialog(false);
     } else if (userInput.toLowerCase().trim() == "search") {
-      updateGamePath('search');
+      updateGamePath("search");
       setUserInputDialog(false);
     } else {
       setDialogContent("Invalid Input, choose between yell or search");
-
     }
-    
   };
 
-  
-  const updateGamePath = (choice: 'yell' | 'search') => {
-    if (choice === 'yell') {
-        // Keep only yell path scenes (8,9,10,11)
-        const yellPath = gameData.filter(item => [8, 9, 10, 11].includes(item.scene));
-        // Find the index of scene 8 in the filtered array
-        const startIndex = yellPath.findIndex(item => item.scene === 8);
-        setGameData(yellPath);
-        setCurrentSceneIndex(startIndex);
-        setTimeout(() => {
-            if (audioRef.current) {
-                audioRef.current.src = yellPath[startIndex].audio;
-                audioRef.current.play();
-            }
-        }, 100);
-    } else if (choice === 'search') {
-        // Keep only search path scenes (6,7,10,11)
-        const searchPath = gameData.filter(item => [6, 7, 10, 11].includes(item.scene));
-        // Find the index of scene 6 in the filtered array
-        const startIndex = searchPath.findIndex(item => item.scene === 6);
-        setGameData(searchPath);
-        setCurrentSceneIndex(startIndex);
-        setTimeout(() => {
-            if (audioRef.current) {
-                audioRef.current.src = searchPath[startIndex].audio;
-                audioRef.current.play();
-            }
-        }, 100);
-    } 
+  const updateGamePath = (choice: "yell" | "search") => {
+    if (choice === "yell") {
+      // Keep only yell path scenes (8,9,10,11)
+      const yellPath = gameData.filter((item) =>
+        [8, 9, 10, 11].includes(item.scene),
+      );
+      // Find the index of scene 8 in the filtered array
+      const startIndex = yellPath.findIndex((item) => item.scene === 8);
+      setGameData(yellPath);
+      setCurrentSceneIndex(startIndex);
+      setTimeout(() => {
+        if (audioRef.current) {
+          audioRef.current.src = yellPath[startIndex].audio;
+          audioRef.current.play();
+        }
+      }, 100);
+    } else if (choice === "search") {
+      // Keep only search path scenes (6,7,10,11)
+      const searchPath = gameData.filter((item) =>
+        [6, 7, 10, 11].includes(item.scene),
+      );
+      // Find the index of scene 6 in the filtered array
+      const startIndex = searchPath.findIndex((item) => item.scene === 6);
+      setGameData(searchPath);
+      setCurrentSceneIndex(startIndex);
+      setTimeout(() => {
+        if (audioRef.current) {
+          audioRef.current.src = searchPath[startIndex].audio;
+          audioRef.current.play();
+        }
+      }, 100);
+    }
   };
 
   // Effect to handle audio play end event
@@ -155,14 +148,13 @@ const Home = () => {
 
   // Determine the current scene based on the index
   const currentScene = gameData[currentSceneIndex] || null;
- 
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 p-8">
       <h1 className="mb-8 text-4xl font-extrabold tracking-tight text-white">
         Confinement
       </h1>
-      
+
       {/* Tailwind Dialog */}
       {!isGameStarted ? (
         // Button to start the game
@@ -204,14 +196,14 @@ const Home = () => {
             ))}
             {/* Inline Dialog Box */}
             {userInputDialog && (
-              <div className="mt-4 p-4 bg-gray-700 rounded-lg shadow-lg border border-gray-600">
+              <div className="mt-4 rounded-lg border border-gray-600 bg-gray-700 p-4 shadow-lg">
                 <div className="text-white">
-                  <h3 className="text-lg font-semibold mb-2">Input Required</h3>
-                  <p className="text-gray-300 mb-4">{dialogContent}</p>
+                  <h3 className="mb-2 text-lg font-semibold">Input Required</h3>
+                  <p className="mb-4 text-gray-300">{dialogContent}</p>
                   <div className="flex justify-end">
                     <button
                       type="button"
-                      className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                      className="rounded bg-blue-500 px-4 py-2 text-white transition-colors hover:bg-blue-600"
                       onClick={() => setUserInputDialog(false)}
                     >
                       Close
@@ -237,12 +229,13 @@ const Home = () => {
             />
             <button
               className="rounded bg-blue-500 px-4 py-2 font-semibold text-white hover:bg-blue-700"
-              onClick={() => {
-                if (userInput.trim()) {
-                  setUserInput("");
-                  playNextScene();
-                }
-              }}
+              onClick={handleSendClick}
+              //   () => {
+              //   if (userInput.trim()) {
+              //     setUserInput("");
+              //     playNextScene();
+              //   }
+              // }
             >
               Send
             </button>
