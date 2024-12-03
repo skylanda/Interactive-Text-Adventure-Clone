@@ -95,3 +95,15 @@ button:hover {
 input::placeholder {
   color: #666;
 }
+
+/* Success message styles - green text, centered */
+.success-message {
+  color: #4caf50;
+  text-align: center;
+  margin: 10px 0;
+  font-size: 14px;
+  font-weight: 500;
+  background-color: rgba(76, 175, 80, 0.1);
+  padding: 10px;
+  border-radius: 4px;
+}

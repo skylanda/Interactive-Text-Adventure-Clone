@@ -24,6 +24,7 @@ export const fetchGameData = (callback: (data: GameData[]) => void): void => {
         scene: data[key].scene,
         audio: data[key].audio,
         transcription: data[key].transcription,
+        userInput: data[key].userInput,
       }));
       callback(formattedData); // Invoke callback with the formatted data
     } else {
