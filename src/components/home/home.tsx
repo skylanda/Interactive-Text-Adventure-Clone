@@ -94,7 +94,6 @@ const Home = () => {
 
   // Function to handle send button click
   const handleSendClick = () => {
-   
     if (userInput.toLowerCase().trim() == "yell") {
       updateGamePath('yell');
       setUserInputDialog(false);
@@ -103,9 +102,8 @@ const Home = () => {
       setUserInputDialog(false);
     } else {
       setDialogContent("Invalid Input, choose between yell or search");
-
     }
-    
+    setUserInput("");
   };
 
   
