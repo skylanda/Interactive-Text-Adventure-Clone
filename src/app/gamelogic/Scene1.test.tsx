@@ -24,9 +24,7 @@ describe("Scene 1 - Audio Test", () => {
     // Mock the first audio end event
     await act(async () => {
       const audioElement = container.querySelector("audio");
-      console.log(audioElement?.src)
       if (audioElement) {
-        console.log("First audio is present and will simulate end.");
         fireEvent.ended(audioElement);
         console.log("First audio ended event fired.");
       }
