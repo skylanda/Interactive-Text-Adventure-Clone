@@ -16,6 +16,35 @@ const Home = () => {
   const [userInput, setUserInput] = useState<string>("");
   // Ref to access the audio element
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // State to track speech recognition
+  const [isListening, setIsListening] = useState(false);
+  // Speech recognition object
+  const speechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+  const recognition = new speechRecognition();
+
+  // Configure speech recognition
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.lang = "en-US";
+
+  // Handle the result event of speech recognition
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript.trim();
+    setUserInput(transcript);
+    setIsListening(false);
+  };
+
+  // Start and stop speech recognition
+  useEffect(() => {
+    if (isListening) {
+      recognition.start();
+    } else {
+      recognition.stop();
+    }
+
+    return () => recognition.stop();
+  }, [isListening]);
 
   const [userInputDialog, setUserInputDialog] = useState<boolean>(false);
 
@@ -65,7 +94,6 @@ const Home = () => {
 
   // Function to handle send button click
   const handleSendClick = () => {
-   
     if (userInput.toLowerCase().trim() == "yell") {
       updateGamePath('yell');
       setUserInputDialog(false);
@@ -74,9 +102,8 @@ const Home = () => {
       setUserInputDialog(false);
     } else {
       setDialogContent("Invalid Input, choose between yell or search");
-
     }
-    
+    setUserInput("");
   };
 
   
@@ -129,7 +156,7 @@ const Home = () => {
  
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-8 bg-gray-900">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 p-8">
       <h1 className="mb-8 text-4xl font-extrabold tracking-tight text-white">
         Confinement
       </h1>
@@ -145,25 +172,27 @@ const Home = () => {
         </button>
       ) : (
         // Display the conversation style scenes
-        <div className="w-full max-w-2xl rounded-md border bg-gray-800 p-6 shadow-lg flex flex-col justify-between h-[600px]">
-          <div className="flex-grow overflow-y-auto mb-4" style={{ maxHeight: '800px' }}>
+        <div className="flex h-[600px] w-full max-w-2xl flex-col justify-between rounded-md border bg-gray-800 p-6 shadow-lg">
+          <div
+            className="mb-4 flex-grow overflow-y-auto"
+            style={{ maxHeight: "800px" }}
+          >
             {gameData.slice(0, currentSceneIndex + 1).map((scene, index) => (
-              <div
-                key={index}
-                className="flex items-start mb-6 flex-row"
-              >
+              <div key={index} className="mb-6 flex flex-row items-start">
                 <div className="flex-shrink-0">
-                  <div className="w-10 h-10 rounded-full bg-purple-400 flex items-center justify-center">
-                    <span className="text-white font-bold">A</span>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-400">
+                    <span className="font-bold text-white">A</span>
                   </div>
                 </div>
-                <div className="ml-4 p-4 rounded-lg max-w-xs bg-blue-600 text-white text-left">
-                  <p className="text-md font-semibold mb-2">{scene.transcription}</p>
+                <div className="ml-4 max-w-xs rounded-lg bg-blue-600 p-4 text-left text-white">
+                  <p className="text-md mb-2 font-semibold">
+                    {scene.transcription}
+                  </p>
                   <audio
                     key={index}
                     ref={index === currentSceneIndex ? audioRef : null}
                     controls
-                    className="w-full mt-2"
+                    className="mt-2 w-full"
                     autoPlay={index === currentSceneIndex}
                   >
                     <source src={scene.audio} type="audio/mp3" />
@@ -190,16 +219,22 @@ const Home = () => {
               </div>
             )}
           </div>
-          <div className="flex items-center mt-4 justify-end">
+          <div className="mt-4 flex items-center justify-end">
+            <button
+              className={`rounded bg-red-500 px-4 py-2 font-semibold text-white hover:bg-red-700 ${isListening ? "bg-red-700" : "bg-red-500"}`}
+              onClick={() => setIsListening(!isListening)}
+            >
+              {isListening ? "Stop" : "Mic"}
+            </button>
             <input
               type="text"
               value={userInput}
               onChange={handleInputChange}
               placeholder="Enter your response here"
-              className="flex-grow rounded-md p-2 text-black mr-4"
+              className="mr-4 flex-grow rounded-md p-2 text-black"
             />
             <button
-              className="bg-blue-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded"
+              className="rounded bg-blue-500 px-4 py-2 font-semibold text-white hover:bg-blue-700"
               onClick={handleSendClick}
             >
               Send
