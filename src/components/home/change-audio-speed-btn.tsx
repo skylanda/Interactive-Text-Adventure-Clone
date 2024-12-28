@@ -5,7 +5,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useEffect } from "react";
 
 export function ChangeAudioSpeedBtn({
   playbackRate,
@@ -14,11 +13,6 @@ export function ChangeAudioSpeedBtn({
   playbackRate: number;
   setPlaybackRate: React.Dispatch<React.SetStateAction<number>>;
 }) {
-  // temporary: only for debugging
-  useEffect(() => {
-    console.log("playbackRate:", playbackRate);
-  }, [playbackRate]);
-
   return (
     <Select onValueChange={(value) => setPlaybackRate(parseFloat(value))}>
       <SelectTrigger className="border-gray-500 bg-gray-700">
