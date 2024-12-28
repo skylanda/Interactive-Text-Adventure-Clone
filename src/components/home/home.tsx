@@ -134,10 +134,13 @@ const Home = () => {
     }
   };
 
+  const [playbackRate, setPlaybackRate] = useState<number>(1);
+
   // Effect to handle audio play end event
   useEffect(() => {
     const audio = audioRef.current;
     if (audio) {
+      audio.playbackRate = playbackRate;
       const handleEnded = () => {
         playNextScene();
       };
@@ -150,6 +153,12 @@ const Home = () => {
 
   // Determine the current scene based on the index
   const currentScene = gameData[currentSceneIndex] || null;
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = playbackRate;
+    }
+  }, [playbackRate]);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 p-8">
@@ -170,7 +179,10 @@ const Home = () => {
         // Display the conversation style scenes
         <div className="relative flex h-[600px] w-full max-w-2xl flex-col justify-between rounded-md border bg-gray-800 p-6 shadow-lg">
           <div className="absolute right-6">
-            <ChangeAudioSpeedBtn />
+            <ChangeAudioSpeedBtn
+              playbackRate={playbackRate}
+              setPlaybackRate={setPlaybackRate}
+            />
           </div>
           <div
             className="mb-4 flex-grow overflow-y-auto"

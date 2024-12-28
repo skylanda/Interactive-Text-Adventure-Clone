@@ -5,11 +5,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
-export function ChangeAudioSpeedBtn() {
-  const [playbackRate, setPlaybackRate] = useState(1);
-
+export function ChangeAudioSpeedBtn({
+  playbackRate,
+  setPlaybackRate,
+}: {
+  playbackRate: number;
+  setPlaybackRate: React.Dispatch<React.SetStateAction<number>>;
+}) {
   // temporary: only for debugging
   useEffect(() => {
     console.log("playbackRate:", playbackRate);
