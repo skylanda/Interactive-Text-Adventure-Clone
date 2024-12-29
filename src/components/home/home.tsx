@@ -50,6 +50,11 @@ const Home = () => {
 
   const [dialogContent, setDialogContent] = useState<string>("");
 
+  // Array of playback rate options
+  const playbackRateOptions = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+  // State to store the playback rate
+  const [playbackRate, setPlaybackRate] = useState<number>(1);
+
   // Effect to initialize game data when the game starts
   useEffect(() => {
     if (!isGameStarted) return;
@@ -94,6 +99,18 @@ const Home = () => {
     } else if (userInput.toLowerCase().trim() == "search") {
       updateGamePath("search");
       setUserInputDialog(false);
+    } else if (userInput.toLowerCase().trim() == "faster") {
+      // Increase playback rate to the next value in the playbackRateOptions array
+      const idx = playbackRateOptions.indexOf(playbackRate);
+      if (idx < playbackRateOptions.length - 1) {
+        setPlaybackRate(playbackRateOptions[idx + 1]);
+      }
+    } else if (userInput.toLowerCase().trim() == "slower") {
+      // Decrease playback rate to the previous value in the playbackRateOptions array
+      const idx = playbackRateOptions.indexOf(playbackRate);
+      if (idx > 0) {
+        setPlaybackRate(playbackRateOptions[idx - 1]);
+      }
     } else {
       setDialogContent("Invalid Input, choose between yell or search");
     }
@@ -134,11 +151,6 @@ const Home = () => {
     }
   };
 
-  // Array of playback rate options
-  const playbackRateOptions = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
-  // State to store the playback rate
-  const [playbackRate, setPlaybackRate] = useState<number>(1);
-
   // Effect to handle audio play end event
   useEffect(() => {
     const audio = audioRef.current;
@@ -157,6 +169,7 @@ const Home = () => {
   // Determine the current scene based on the index
   const currentScene = gameData[currentSceneIndex] || null;
 
+  // Effect to update audio playback rate when chosen playbackRate changes
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.playbackRate = playbackRate;
