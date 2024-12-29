@@ -134,6 +134,9 @@ const Home = () => {
     }
   };
 
+  // Array of playback rate options
+  const playbackRateOptions = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+  // State to store the playback rate
   const [playbackRate, setPlaybackRate] = useState<number>(1);
 
   // Effect to handle audio play end event
@@ -180,6 +183,7 @@ const Home = () => {
         <div className="relative flex h-[600px] w-full max-w-2xl flex-col justify-between rounded-md border bg-gray-800 p-6 shadow-lg">
           <div className="absolute right-6">
             <ChangeAudioSpeedBtn
+              playbackRateOptions={playbackRateOptions}
               playbackRate={playbackRate}
               setPlaybackRate={setPlaybackRate}
             />

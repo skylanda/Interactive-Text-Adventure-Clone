@@ -7,9 +7,11 @@ import {
 } from "@/components/ui/select";
 
 export function ChangeAudioSpeedBtn({
+  playbackRateOptions,
   playbackRate,
   setPlaybackRate,
 }: {
+  playbackRateOptions: number[];
   playbackRate: number;
   setPlaybackRate: React.Dispatch<React.SetStateAction<number>>;
 }) {
@@ -23,13 +25,11 @@ export function ChangeAudioSpeedBtn({
       </SelectTrigger>
       <SelectContent>
         <label className="mb-1 text-sm text-gray-400">Playback Speed</label>
-        <SelectItem value="0.5">0.5x</SelectItem>
-        <SelectItem value="0.75">0.75x</SelectItem>
-        <SelectItem value="1">1x</SelectItem>
-        <SelectItem value="1.25">1.25x</SelectItem>
-        <SelectItem value="1.5">1.5x</SelectItem>
-        <SelectItem value="1.75">1.75x</SelectItem>
-        <SelectItem value="2">2x</SelectItem>
+        {playbackRateOptions.map((option) => (
+          <SelectItem key={option} value={`${option}`}>
+            {option}x
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   );
