@@ -4,7 +4,15 @@ import React from "react";
 
 // Mock Radix UI Select component
 jest.mock("@/components/ui/select", () => ({
-  Select: ({ value, onValueChange, children }: any) => (
+  Select: ({
+    value,
+    onValueChange,
+    children,
+  }: {
+    value: string;
+    onValueChange: (value: number) => void;
+    children: React.ReactNode;
+  }) => (
     <div
       data-testid="mock-select"
       onClick={() => {
@@ -19,12 +27,22 @@ jest.mock("@/components/ui/select", () => ({
       {value}x{children}
     </div>
   ),
-  SelectContent: ({ children }: any) => <div>{children}</div>,
-  SelectTrigger: ({ children }: any) => (
+  SelectContent: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  SelectTrigger: ({ children }: { children: React.ReactNode }) => (
     <button role="combobox">{children}</button>
   ),
-  SelectValue: ({ placeholder }: any) => <span>{placeholder}</span>,
-  SelectItem: ({ value, children }: any) => (
+  SelectValue: ({ placeholder }: { placeholder: string }) => (
+    <span>{placeholder}</span>
+  ),
+  SelectItem: ({
+    value,
+    children,
+  }: {
+    value: string;
+    children: React.ReactNode;
+  }) => (
     <div role="option" data-value={value}>
       {children}
     </div>
