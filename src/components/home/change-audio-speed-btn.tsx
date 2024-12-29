@@ -14,11 +14,15 @@ export function ChangeAudioSpeedBtn({
   setPlaybackRate: React.Dispatch<React.SetStateAction<number>>;
 }) {
   return (
-    <Select onValueChange={(value) => setPlaybackRate(parseFloat(value))}>
+    <Select
+      value={`${playbackRate}`}
+      onValueChange={(value) => setPlaybackRate(parseFloat(value))}
+    >
       <SelectTrigger className="border-gray-500 bg-gray-700">
         <SelectValue placeholder={`${playbackRate}x`} />
       </SelectTrigger>
       <SelectContent>
+        <label className="mb-1 text-sm text-gray-400">Playback Speed</label>
         <SelectItem value="0.5">0.5x</SelectItem>
         <SelectItem value="0.75">0.75x</SelectItem>
         <SelectItem value="1">1x</SelectItem>
