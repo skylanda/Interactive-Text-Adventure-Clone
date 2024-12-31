@@ -31,7 +31,7 @@ export function MobileNav() {
         {/* Sheet content */}
         <SheetContent
           side="right"
-          className="w-[300px] border-gray-700 bg-gray-800 sm:w-[400px]"
+          className="w-[300px] dark:border-gray-700 dark:bg-gray-800 sm:w-[400px]"
           data-testid="mobile-nav-content"
         >
           <nav className="mt-6 flex flex-col space-y-4">
@@ -39,7 +39,7 @@ export function MobileNav() {
               <SheetClose key={item.href} asChild>
                 <Link
                   href={item.href}
-                  className="text-lg text-gray-300 hover:text-gray-400"
+                  className="text-lg hover:text-gray-500 dark:text-gray-300 dark:hover:text-gray-400"
                   data-testid={`mobile-nav-link-${item.label.toLowerCase()}`}
                 >
                   {item.label}
