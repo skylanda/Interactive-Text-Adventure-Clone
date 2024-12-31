@@ -20,7 +20,7 @@ export function ChangeAudioSpeedBtn({
       value={`${playbackRate}`}
       onValueChange={(value) => setPlaybackRate(parseFloat(value))}
     >
-      <SelectTrigger className="border-gray-500 bg-gray-700">
+      <SelectTrigger className="dark:border-gray-500 dark:bg-gray-700">
         <SelectValue placeholder={`${playbackRate}x`} />
       </SelectTrigger>
       <SelectContent>
