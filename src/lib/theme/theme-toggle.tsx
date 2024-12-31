@@ -11,33 +11,52 @@ import {
 import { Moon, Sun, Monitor } from "lucide-react";
 import { useEffect, useState } from "react";
 
+/**
+ * ThemeToggle Component
+ * 
+ * A dropdown menu component that allows users to switch between light, dark, and system color themes.
+ * Uses next-themes for theme management and Lucide icons for visual representation.
+ * 
+ * Features:
+ * - Supports light, dark, and system theme options
+ * - Shows appropriate icon based on current theme
+ * - Handles hydration by waiting for component to mount
+ * - Accessible with proper ARIA labels
+ */
 export function ThemeToggle() {
   const { setTheme, theme, systemTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
+  // Prevent hydration mismatch by waiting for mount
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  /**
+   * Determines which icon to display based on current theme
+   * For system theme, shows icon based on system preference
+   * @returns React.ReactNode | null
+   */
   const getThemeIcon = () => {
     if (!mounted) return null;
 
     switch (theme) {
       case "light":
-        return <Sun className="h-8 w-8" fill="#111" />;
+        return <Sun data-testid="sun-icon" className="h-8 w-8" fill="#111" />;
       case "dark":
-        return <Moon className="h-8 w-8" fill="#fff" />;
+        return <Moon data-testid="moon-icon" className="h-8 w-8" fill="#fff" />;
       case "system":
         return systemTheme === "dark" ? (
-          <Moon className="h-8 w-8" />
+          <Moon data-testid="moon-icon" className="h-8 w-8" />
         ) : (
-          <Sun className="h-8 w-8" />
+          <Sun data-testid="sun-icon" className="h-8 w-8" />
         );
       default:
-        return <Monitor className="h-4 w-4" />;
+        return <Monitor data-testid="monitor-icon" className="h-4 w-4" />;
     }
   };
 
+  // Don't render anything until mounted to prevent hydration mismatch
   if (!mounted) {
     return null;
   }
