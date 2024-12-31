@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { fetchGameData, GameData } from "../../app/gamelogic/gameLogic";
 import { seedData } from "../../app/gamelogic/uploadGameData";
+import { ChangeAudioSpeedBtn } from "./change-audio-speed-btn";
 
 const Home = () => {
   // State to hold the game data array
@@ -49,6 +50,11 @@ const Home = () => {
 
   const [dialogContent, setDialogContent] = useState<string>("");
 
+  // Array of playback rate options
+  const playbackRateOptions = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+  // State to store the playback rate
+  const [playbackRate, setPlaybackRate] = useState<number>(1);
+
   // Effect to initialize game data when the game starts
   useEffect(() => {
     if (!isGameStarted) return;
@@ -77,6 +83,15 @@ const Home = () => {
         setUserInputDialog(true);
         setDialogContent(gameData[currentSceneIndex].transcription);
       }
+      if (gameData[currentSceneIndex].userInput == false) {
+        setCurrentSceneIndex(currentSceneIndex + 1);
+        setTimeout(() => {
+          audioRef.current?.play();
+        }, 100);
+      } else {
+        setUserInputDialog(true);
+        setDialogContent(gameData[currentSceneIndex].transcription);
+      }
     }
   };
 
@@ -89,10 +104,24 @@ const Home = () => {
   const handleSendClick = () => {
     if (userInput.toLowerCase().trim() == "yell") {
       updateGamePath("yell");
+      updateGamePath("yell");
       setUserInputDialog(false);
     } else if (userInput.toLowerCase().trim() == "search") {
       updateGamePath("search");
+      updateGamePath("search");
       setUserInputDialog(false);
+    } else if (userInput.toLowerCase().trim() == "faster") {
+      // Increase playback rate to the next value in the playbackRateOptions array
+      const idx = playbackRateOptions.indexOf(playbackRate);
+      if (idx < playbackRateOptions.length - 1) {
+        setPlaybackRate(playbackRateOptions[idx + 1]);
+      }
+    } else if (userInput.toLowerCase().trim() == "slower") {
+      // Decrease playback rate to the previous value in the playbackRateOptions array
+      const idx = playbackRateOptions.indexOf(playbackRate);
+      if (idx > 0) {
+        setPlaybackRate(playbackRateOptions[idx - 1]);
+      }
     } else {
       setDialogContent("Invalid Input, choose between yell or search");
     }
@@ -137,6 +166,7 @@ const Home = () => {
   useEffect(() => {
     const audio = audioRef.current;
     if (audio) {
+      audio.playbackRate = playbackRate;
       const handleEnded = () => {
         playNextScene();
       };
@@ -149,6 +179,13 @@ const Home = () => {
 
   // Determine the current scene based on the index
   const currentScene = gameData[currentSceneIndex] || null;
+
+  // Effect to update audio playback rate when chosen playbackRate changes
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = playbackRate;
+    }
+  }, [playbackRate]);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-8">
@@ -167,7 +204,14 @@ const Home = () => {
         </button>
       ) : (
         // Display the conversation style scenes
-        <div className="flex h-[600px] w-full max-w-2xl flex-col justify-between rounded-md border border-gray-200 bg-gray-100 p-6 shadow-lg dark:border-gray-700 dark:bg-gray-900">
+        <div className="relative flex h-[600px] w-full max-w-2xl flex-col justify-between rounded-md border border-gray-200 bg-gray-100 p-6 shadow-lg dark:border-gray-700 dark:bg-gray-900">
+          <div className="absolute right-6">
+            <ChangeAudioSpeedBtn
+              playbackRateOptions={playbackRateOptions}
+              playbackRate={playbackRate}
+              setPlaybackRate={setPlaybackRate}
+            />
+          </div>
           <div
             className="mb-4 flex-grow overflow-y-auto"
             style={{ maxHeight: "800px" }}
