@@ -29,7 +29,7 @@ export default function RootLayout({
     <html lang="en">
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
         <body
-          className={`${geistSans.variable} ${geistMono.variable} bg-gray-200 text-white antialiased dark:bg-gray-800`}
+          className={`${geistSans.variable} ${geistMono.variable} bg-white text-base antialiased dark:bg-gray-800 dark:text-white`}
         >
           <NavBar />
           <div className="pt-16">{children}</div>
