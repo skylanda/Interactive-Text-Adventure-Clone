@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { navigationItems } from "./nav-items";
+import { ThemeToggle } from "@/lib/theme/theme-toggle";
 
 /**
  * Desktop navigation component
@@ -21,6 +22,7 @@ export function DesktopNav() {
           {item.label}
         </Link>
       ))}
+      <ThemeToggle />
     </div>
   );
 }

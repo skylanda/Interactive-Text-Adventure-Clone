@@ -7,6 +7,7 @@ import {
   SheetClose,
 } from "@/components/ui/sheet";
 import { navigationItems } from "./nav-items";
+import { ThemeToggle } from "@/lib/theme/theme-toggle";
 
 /**
  * Mobile navigation component
@@ -15,7 +16,8 @@ import { navigationItems } from "./nav-items";
  */
 export function MobileNav() {
   return (
-    <div data-testid="mobile-nav" className="flex items-center md:hidden">
+    <div data-testid="mobile-nav" className="flex items-center gap-4 md:hidden">
+      <ThemeToggle />
       <Sheet>
         {/* Sheet trigger */}
         <SheetTrigger asChild>
