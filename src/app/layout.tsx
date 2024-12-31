@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import NavBar from "@/components/navbar/navbar";
-import ThemeProvider from "@/lib/theme/theme-provider";
+import { ThemeProvider } from "@/lib/theme/theme-provider";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
