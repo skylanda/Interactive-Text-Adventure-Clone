@@ -4,6 +4,8 @@ import * as React from "react";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { useEffect, useState } from "react";
 
+type ThemeProviderProps = React.ComponentProps<typeof NextThemesProvider>;
+
 /**
  * ThemeProvider Component
  *
@@ -20,13 +22,7 @@ import { useEffect, useState } from "react";
  * </ThemeProvider>
  * ```
  */
-export function ThemeProvider({
-  children,
-  ...props
-}: {
-  children: React.ReactNode;
-  [key: string]: any;
-}) {
+export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
