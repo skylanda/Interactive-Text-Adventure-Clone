@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { fetchGameData, GameData } from "../../app/gamelogic/gameLogic";
 import { seedData } from "../../app/gamelogic/uploadGameData";
+import { GameStatisticsTracker } from '../../lib/functions/statistics/track-game-statistics';
 
 
 const Home = () => {
@@ -50,40 +51,60 @@ const Home = () => {
 
   const [dialogContent, setDialogContent] = useState<string>("");
 
-
-
+  // Add to existing state declarations
+  const [statsTracker, setStatsTracker] = useState<GameStatisticsTracker | null>(null);
 
   // Effect to initialize game data when the game starts
   useEffect(() => {
     if (!isGameStarted) return;
 
     const initializeGame = async () => {
-      // Seed the database with initial data if not present
+      // Initialize statistics tracker when game starts
+      const tracker = new GameStatisticsTracker("e72M3YCTdCSklyATZq39ZBEVR5t1"); // Replace with actual user ID
+      setStatsTracker(tracker);
+
+      // Existing game initialization code
       await seedData();
-      // Fetch game data from the database
       fetchGameData((data) => {
         setGameData(data);
-
       });
     };
 
     initializeGame();
+
+    // Clean up function to end session when game ends
+    return () => {
+      if (statsTracker) {
+        statsTracker.endSession();
+      }
+    };
   }, [isGameStarted]);
+
+  // Handle cleanup when component unmounts or user leaves
+  useEffect(() => {
+    return () => {
+      // End session when component unmounts
+      if (statsTracker && isGameStarted) {
+        statsTracker.endSession();
+      }
+    };
+  }, [statsTracker, isGameStarted]);
 
   // Function to play the next scene
   const playNextScene = () => {
-
     if (gameData.length > 0 && currentSceneIndex < gameData.length - 1) {
-      if(gameData[currentSceneIndex ].userInput == false ){ 
-      
-      setCurrentSceneIndex(currentSceneIndex + 1);
-      setTimeout(() => {
-        audioRef.current?.play();
-      }, 100);
-    } else{
-      setUserInputDialog(true);
-      setDialogContent(gameData[currentSceneIndex].transcription);
-    }
+      if(gameData[currentSceneIndex].userInput == false) { 
+        setCurrentSceneIndex(currentSceneIndex + 1);
+        setTimeout(() => {
+          audioRef.current?.play();
+        }, 100);
+      } else {
+        setUserInputDialog(true);
+        setDialogContent(gameData[currentSceneIndex].transcription);
+      }
+    } else if (currentSceneIndex === gameData.length - 1) {
+      // Game has reached the end
+      handleGameComplete();
     }
   };
 
@@ -93,11 +114,15 @@ const Home = () => {
   };
 
   // Function to handle send button click
-  const handleSendClick = () => {
+  const handleSendClick = async () => {
     if (userInput.toLowerCase().trim() == "yell") {
+      // Track the "yell" command (assuming commandId 6 for yell)
+      await statsTracker?.trackCommandUsage(6);
       updateGamePath('yell');
       setUserInputDialog(false);
     } else if (userInput.toLowerCase().trim() == "search") {
+      // Track the "search" command (assuming commandId 5 for search)
+      await statsTracker?.trackCommandUsage(5);
       updateGamePath('search');
       setUserInputDialog(false);
     } else {
@@ -154,6 +179,23 @@ const Home = () => {
   // Determine the current scene based on the index
   const currentScene = gameData[currentSceneIndex] || null;
  
+
+  // Add tracking to other command functions
+  const handleEndGame = async () => {
+    // Track the end game command (commandId 0)
+    await statsTracker?.trackCommandUsage(0);
+    await statsTracker?.endSession();
+    // Your existing end game logic
+  };
+
+  // Add a function to handle game completion
+  const handleGameComplete = async () => {
+    if (statsTracker) {
+      await statsTracker?.trackCommandUsage(0); // Track end game command
+      await statsTracker?.endSession();
+      setIsGameStarted(false);
+    }
+  };
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 p-8">
