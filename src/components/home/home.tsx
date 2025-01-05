@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { fetchGameData, GameData } from "../../app/gamelogic/gameLogic";
 import { seedData } from "../../app/gamelogic/uploadGameData";
 import { ChangeAudioSpeedBtn } from "./change-audio-speed-btn";
+import { Help } from "./help-modal";
 
 const Home = () => {
   // State to hold the game data array
@@ -47,7 +48,6 @@ const Home = () => {
   }, [isListening]);
 
   const [userInputDialog, setUserInputDialog] = useState<boolean>(false);
-
   const [dialogContent, setDialogContent] = useState<string>("");
 
   // Array of playback rate options
@@ -93,26 +93,43 @@ const Home = () => {
 
   // Function to handle send button click
   const handleSendClick = () => {
-    if (userInput.toLowerCase().trim() == "yell") {
-      updateGamePath("yell");
-      setUserInputDialog(false);
-    } else if (userInput.toLowerCase().trim() == "search") {
-      updateGamePath("search");
-      setUserInputDialog(false);
-    } else if (userInput.toLowerCase().trim() == "faster") {
-      // Increase playback rate to the next value in the playbackRateOptions array
-      const idx = playbackRateOptions.indexOf(playbackRate);
-      if (idx < playbackRateOptions.length - 1) {
-        setPlaybackRate(playbackRateOptions[idx + 1]);
-      }
-    } else if (userInput.toLowerCase().trim() == "slower") {
-      // Decrease playback rate to the previous value in the playbackRateOptions array
-      const idx = playbackRateOptions.indexOf(playbackRate);
-      if (idx > 0) {
-        setPlaybackRate(playbackRateOptions[idx - 1]);
-      }
-    } else {
-      setDialogContent("Invalid Input, choose between yell or search");
+    const command = userInput.toLowerCase().trim();
+    
+    switch (command) {
+      case "yell":
+        updateGamePath("yell");
+        setUserInputDialog(false);
+        break;
+      case "search":
+        updateGamePath("search");
+        setUserInputDialog(false);
+        break;
+      case "faster":
+        const fasterIdx = playbackRateOptions.indexOf(playbackRate);
+        if (fasterIdx < playbackRateOptions.length - 1) {
+          setPlaybackRate(playbackRateOptions[fasterIdx + 1]);
+        }
+        break;
+      case "slower":
+        const slowerIdx = playbackRateOptions.indexOf(playbackRate);
+        if (slowerIdx > 0) {
+          setPlaybackRate(playbackRateOptions[slowerIdx - 1]);
+        }
+        break;
+      case "repeat":
+        if (audioRef.current) {
+          audioRef.current.currentTime = 0;
+          audioRef.current.play();
+        }
+        break;
+      case "exit":
+        setIsGameStarted(false);
+        setCurrentSceneIndex(0);
+        break;
+      default:
+        if (userInputDialog) {
+          setDialogContent("Invalid Input, choose between yell or search");
+        }
     }
     setUserInput("");
   };
@@ -177,43 +194,41 @@ const Home = () => {
   }, [playbackRate]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 p-8">
-      <h1 className="mb-8 text-4xl font-extrabold tracking-tight text-white">
-        Confinement
-      </h1>
-
-      {/* Tailwind Dialog */}
+    <main className="flex min-h-screen flex-col items-center bg-gray-900 p-4">
       {!isGameStarted ? (
-        // Button to start the game
-        <button
-          className="rounded bg-blue-500 px-4 py-2 font-bold text-white hover:bg-blue-700"
-          onClick={() => setIsGameStarted(true)}
-        >
-          Start Game
-        </button>
+        // Start screen with title and button
+        <div className="flex min-h-screen flex-col items-center justify-center">
+          <h1 className="mb-8 text-4xl font-extrabold tracking-tight text-white">
+            Welcome to Confinement
+          </h1>
+          <button
+            className="rounded bg-blue-500 px-4 py-2 font-bold text-white hover:bg-blue-700"
+            onClick={() => setIsGameStarted(true)}
+          >
+            Start Game
+          </button>
+        </div>
       ) : (
-        // Display the conversation style scenes
-        <div className="relative flex h-[600px] w-full max-w-2xl flex-col justify-between rounded-md border bg-gray-800 p-6 shadow-lg">
-          <div className="absolute right-6">
+        // Game screen - now takes up full width/height
+        <div className="relative flex h-[90vh] w-full max-w-4xl flex-col justify-between rounded-md border bg-gray-800 p-4 shadow-lg">
+          <div className="absolute right-4 top-4 flex items-center">
             <ChangeAudioSpeedBtn
               playbackRateOptions={playbackRateOptions}
               playbackRate={playbackRate}
               setPlaybackRate={setPlaybackRate}
             />
+            <Help />
           </div>
-          <div
-            className="mb-4 flex-grow overflow-y-auto"
-            style={{ maxHeight: "800px" }}
-          >
+          <div className="mb-4 flex-grow overflow-y-auto">
             {gameData.slice(0, currentSceneIndex + 1).map((scene, index) => (
-              <div key={index} className="mb-6 flex flex-row items-start">
+              <div key={index} className="mb-4 flex flex-row items-start">
                 <div className="flex-shrink-0">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-400">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-400 sm:h-10 sm:w-10">
                     <span className="font-bold text-white">A</span>
                   </div>
                 </div>
-                <div className="ml-4 max-w-xs rounded-lg bg-blue-600 p-4 text-left text-white">
-                  <p className="text-md mb-2 font-semibold">
+                <div className="ml-3 max-w-xs rounded-lg bg-blue-600 p-3 text-left text-white sm:ml-4 sm:max-w-md sm:p-4">
+                  <p className="text-sm sm:text-base">
                     {scene.transcription}
                   </p>
                   <audio
@@ -247,9 +262,11 @@ const Home = () => {
               </div>
             )}
           </div>
-          <div className="mt-4 flex items-center justify-end">
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
             <button
-              className={`rounded bg-red-500 px-4 py-2 font-semibold text-white hover:bg-red-700 ${isListening ? "bg-red-700" : "bg-red-500"}`}
+              className={`w-full rounded px-4 py-2 font-semibold text-white sm:w-auto ${
+                isListening ? "bg-red-700" : "bg-red-500 hover:bg-red-700"
+              }`}
               onClick={() => setIsListening(!isListening)}
             >
               {isListening ? "Stop" : "Mic"}
@@ -259,10 +276,10 @@ const Home = () => {
               value={userInput}
               onChange={handleInputChange}
               placeholder="Enter your response here"
-              className="mr-4 flex-grow rounded-md p-2 text-black"
+              className="w-full rounded-md p-2 text-black sm:mr-4 sm:w-auto sm:flex-grow"
             />
             <button
-              className="rounded bg-blue-500 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+              className="w-full rounded bg-blue-500 px-4 py-2 font-semibold text-white hover:bg-blue-700 sm:w-auto"
               onClick={handleSendClick}
             >
               Send
