@@ -5,7 +5,7 @@ import Home from "../../components/home/home";
 describe("Home component", () => {
   it("renders without crashing", () => {
     const { getByText } = render(<Home />);
-    expect(getByText("Confinement")).toBeInTheDocument();
+    expect(getByText("Welcome to Confinement")).toBeInTheDocument();
   });
 
   it("shows the start game button initially", () => {
