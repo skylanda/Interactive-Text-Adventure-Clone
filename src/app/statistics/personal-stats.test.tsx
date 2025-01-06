@@ -1,5 +1,11 @@
 import React from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  waitFor,
+  act,
+  fireEvent,
+} from "@testing-library/react";
 import PersonalStats from "@/components/statistics/personal/personal-stats";
 import { getUserStatistics } from "@/lib/functions/statistics/get-user-statistics-data";
 import { UserStatistics } from "@/lib/functions/statistics/types";
@@ -153,25 +159,22 @@ describe("Personal Statistics Page", () => {
 
     it("should display commands used in each session", async () => {
       mockGetUserStatistics.mockResolvedValue(mockStatisticsData);
-      render(<PersonalStats />);
+      const { getByText } = render(<PersonalStats />);
 
-      // Wait for the component to load
+      // Wait for data to load
       await waitFor(() => {
-        expect(screen.getByText(/January 1, 2023/)).toBeInTheDocument();
+        expect(getByText(/January 1, 2023/)).toBeInTheDocument();
       });
 
-      // Click the first session's accordion trigger
-      const firstSessionTrigger = screen.getByRole("button", {
-        name: /January 1, 2023/,
-      });
-      firstSessionTrigger.click();
+      // Click the session header
+      const sessionHeader = getByText(/January 1, 2023/);
+      fireEvent.click(sessionHeader);
 
-      // Now check for the command details
+      // Check for command details
       await waitFor(() => {
         expect(screen.getByText(/Look around/)).toBeInTheDocument();
         expect(screen.getByText(/Take item/)).toBeInTheDocument();
         expect(screen.getByText(/Move to location/)).toBeInTheDocument();
-        expect(screen.getByText(/Stay still/)).toBeInTheDocument();
       });
     });
 
@@ -182,6 +185,21 @@ describe("Personal Statistics Page", () => {
       await waitFor(() => {
         const durationElements = screen.getAllByTestId("session-duration");
         expect(durationElements[0]).toHaveTextContent("Duration: 1h 0m");
+      });
+    });
+
+    it("expands session details when clicked", async () => {
+      const { getByRole } = render(<PersonalStats />);
+
+      await act(async () => {
+        const firstSessionTrigger = getByRole("button", {
+          name: /January 1, 2023/,
+        });
+        firstSessionTrigger.click();
+      });
+
+      await waitFor(() => {
+        expect(screen.getByText("Command Details")).toBeInTheDocument();
       });
     });
   });

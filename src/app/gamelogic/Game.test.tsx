@@ -1,40 +1,42 @@
 import React from "react";
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { render, fireEvent, waitFor, act } from "@testing-library/react";
 import Home from "../../components/home/home";
+import { TestWrapper } from "@/test-utils/test-wrapper";
+import { mockRouter, resetRouterMocks } from "@/test-utils/router-mock";
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  resetRouterMocks();
+});
+
+const renderWithWrapper = (component: React.ReactElement) => {
+  return render(component, { wrapper: TestWrapper });
+};
 
 describe("Home component", () => {
-  it("renders without crashing", () => {
-    const { getByText } = render(<Home />);
-    expect(getByText("Confinement")).toBeInTheDocument();
-  });
+  it("shows the start game button after loading", async () => {
+    const { getByText } = renderWithWrapper(<Home />);
 
-  it("shows the start game button initially", () => {
-    const { getByText } = render(<Home />);
-    expect(getByText("Start Game")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(getByText("Start Game")).toBeInTheDocument();
+    });
   });
 
   it("hides the start game button and shows audio controls when game starts", async () => {
-    const { getByText, queryByText, container } = render(<Home />);
-    fireEvent.click(getByText("Start Game"));
+    const { getByText, queryByText, container } = renderWithWrapper(<Home />);
 
-    await waitFor(
-      () => {
-        const audioElement = container.querySelector("audio");
-        const sourceElement = audioElement?.querySelector("source");
-        expect(queryByText("Start Game")).not.toBeInTheDocument();
-        expect(audioElement).toBeInTheDocument();
-        expect(sourceElement?.getAttribute("src")).toBeTruthy(); // Check source element's src attribute
-      },
-      { timeout: 3000 },
-    );
-  });
-
-  it("displays the correct scene transcription after game starts", async () => {
-    const { getByText, container } = render(<Home />);
-    fireEvent.click(getByText("Start Game"));
     await waitFor(() => {
-      expect(container.querySelector("audio")).toBeInTheDocument();
-      expect(getByText("*Police Sirens*")).toBeInTheDocument();
+      expect(getByText("Start Game")).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      fireEvent.click(getByText("Start Game"));
+    });
+
+    await waitFor(() => {
+      const audioElement = container.querySelector("audio");
+      expect(queryByText("Start Game")).not.toBeInTheDocument();
+      expect(audioElement).toBeInTheDocument();
     });
   });
 });

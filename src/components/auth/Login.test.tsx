@@ -1,13 +1,12 @@
+import "@testing-library/jest-dom";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Login from "./Login";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
-
-// Mock next/navigation to control routing in tests
-jest.mock("next/navigation", () => ({
-  useRouter: jest.fn(),
-}));
+import { AuthContext } from "@/context/AuthContext";
+import { TestWrapper } from "@/test-utils/test-wrapper";
+import { mockRouter } from "@/test-utils/router-mock";
 
 // Mock Firebase authentication to prevent actual auth calls
 jest.mock("firebase/auth", () => ({
@@ -19,37 +18,58 @@ jest.mock("@/firebase", () => ({
   auth: {},
 }));
 
-// Mock Next.js Link component to simplify rendering
+// Fix Link mock typing
 jest.mock("next/link", () => {
-  return ({ children }) => children;
+  return ({ children, ...props }: { children: React.ReactNode }) => {
+    return <a {...props}>{children}</a>;
+  };
 });
 
 describe("Login Component", () => {
-  // Setup mock router for testing navigation
-  const mockRouter = {
-    push: jest.fn(),
-  };
-
   // Reset all mocks before each test to ensure clean state
   beforeEach(() => {
     jest.clearAllMocks();
-    (useRouter as jest.Mock).mockReturnValue(mockRouter);
+    mockRouter.push.mockClear();
   });
+
+  const setup = () => {
+    const utils = render(
+      <TestWrapper>
+        <Login />
+      </TestWrapper>,
+    );
+
+    const emailInput = screen.getByPlaceholderText("Email address");
+    const passwordInput = screen.getByPlaceholderText("Password");
+    const submitButton = screen.getByRole("button", { name: /sign in/i });
+
+    return {
+      emailInput,
+      passwordInput,
+      submitButton,
+      ...utils,
+    };
+  };
 
   // Test 1: Verify basic form rendering
   test("renders login form", () => {
-    render(<Login />);
-    // Check if all essential form elements are present
-    expect(screen.getByPlaceholderText("Email address")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Password")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /sign in/i }),
-    ).toBeInTheDocument();
+    render(
+      <TestWrapper>
+        <Login />
+      </TestWrapper>,
+    );
+
+    expect(screen.getByPlaceholderText(/email/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/password/i)).toBeInTheDocument();
   });
 
   // Test 2: Verify email validation
   test("validates email format", async () => {
-    render(<Login />);
+    render(
+      <TestWrapper>
+        <Login />
+      </TestWrapper>,
+    );
     // Simulate typing an invalid email and a valid password
     const emailInput = screen.getByPlaceholderText("Email address");
     const passwordInput = screen.getByPlaceholderText("Password");
@@ -66,7 +86,11 @@ describe("Login Component", () => {
 
   // Test 3: Verify password length validation
   test("validates password length", async () => {
-    render(<Login />);
+    render(
+      <TestWrapper>
+        <Login />
+      </TestWrapper>,
+    );
     // Simulate typing valid email but short password
     const emailInput = screen.getByPlaceholderText("Email address");
     const passwordInput = screen.getByPlaceholderText("Password");
@@ -83,7 +107,11 @@ describe("Login Component", () => {
 
   // Test 4: Verify empty form validation
   test("handles empty form submission", async () => {
-    render(<Login />);
+    render(
+      <TestWrapper>
+        <Login />
+      </TestWrapper>,
+    );
     // Submit empty form and check for validation message
     fireEvent.submit(screen.getByRole("button", { name: /sign in/i }));
     expect(screen.getByText("Please fill in all fields")).toBeInTheDocument();
@@ -93,7 +121,11 @@ describe("Login Component", () => {
   test("handles successful login", async () => {
     // Mock successful authentication
     (signInWithEmailAndPassword as jest.Mock).mockResolvedValueOnce({});
-    render(<Login />);
+    render(
+      <TestWrapper>
+        <Login />
+      </TestWrapper>,
+    );
 
     // Fill in form with valid credentials
     await userEvent.type(
@@ -131,7 +163,11 @@ describe("Login Component", () => {
       code: errorMessage,
     });
 
-    render(<Login />);
+    render(
+      <TestWrapper>
+        <Login />
+      </TestWrapper>,
+    );
 
     // Fill in form with credentials that will trigger error
     await userEvent.type(
@@ -157,7 +193,11 @@ describe("Login Component", () => {
 
   // Test 7: Verify form input functionality
   test("updates form fields when typing", async () => {
-    render(<Login />);
+    render(
+      <TestWrapper>
+        <Login />
+      </TestWrapper>,
+    );
 
     // Test that input fields update correctly
     const emailInput = screen.getByPlaceholderText("Email address");

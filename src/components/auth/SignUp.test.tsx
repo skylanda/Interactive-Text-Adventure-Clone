@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"; // Import for simulating us
 import SignUp from "@/components/auth/SignUp"; // Import the SignUp component to be tested.
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth"; // Import Firebase auth functions for mocking and testing.
 import { useRouter } from "next/navigation";
+import { TestWrapper } from "@/test-utils/test-wrapper";
 
 // Mock the Firebase auth module to simulate its behavior during testing.
 jest.mock("firebase/auth", () => ({
@@ -129,15 +130,18 @@ describe("SignUp Component", () => {
 
   // Test that an error message from Firebase is displayed correctly.
   test("handles firebase error", async () => {
-    // Mock a rejected promise with a specific error message.
-    const errorMessage = "Firebase error message";
+    const mockError = { code: "auth/email-already-in-use" };
     (createUserWithEmailAndPassword as jest.Mock).mockRejectedValueOnce(
-      new Error(errorMessage),
+      mockError,
     );
 
-    render(<SignUp />); // Render the SignUp component.
+    render(
+      <TestWrapper>
+        <SignUp />
+      </TestWrapper>,
+    );
 
-    // Simulate typing valid input values into all form fields.
+    // Fill in all required fields
     await userEvent.type(
       screen.getByPlaceholderText("Enter your username"),
       "testuser",
@@ -159,12 +163,10 @@ describe("SignUp Component", () => {
       "2000-01-01",
     );
 
-    // Simulate form submission.
     fireEvent.submit(screen.getByRole("button", { name: /sign up/i }));
 
-    // Wait for the error message to be displayed.
     await waitFor(() => {
-      expect(screen.getByText(errorMessage)).toBeInTheDocument();
+      expect(screen.getByText(/Email already in use/)).toBeInTheDocument();
     });
   });
 
