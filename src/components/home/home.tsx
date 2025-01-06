@@ -83,6 +83,15 @@ const Home = () => {
         setUserInputDialog(true);
         setDialogContent(gameData[currentSceneIndex].transcription);
       }
+      if (gameData[currentSceneIndex].userInput == false) {
+        setCurrentSceneIndex(currentSceneIndex + 1);
+        setTimeout(() => {
+          audioRef.current?.play();
+        }, 100);
+      } else {
+        setUserInputDialog(true);
+        setDialogContent(gameData[currentSceneIndex].transcription);
+      }
     }
   };
 
@@ -95,8 +104,10 @@ const Home = () => {
   const handleSendClick = () => {
     if (userInput.toLowerCase().trim() == "yell") {
       updateGamePath("yell");
+      updateGamePath("yell");
       setUserInputDialog(false);
     } else if (userInput.toLowerCase().trim() == "search") {
+      updateGamePath("search");
       updateGamePath("search");
       setUserInputDialog(false);
     } else if (userInput.toLowerCase().trim() == "faster") {
@@ -177,8 +188,8 @@ const Home = () => {
   }, [playbackRate]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 p-8">
-      <h1 className="mb-8 text-4xl font-extrabold tracking-tight text-white">
+    <main className="flex min-h-screen flex-col items-center justify-center p-8">
+      <h1 className="mb-8 text-4xl font-extrabold tracking-tight">
         Confinement
       </h1>
 
@@ -193,7 +204,7 @@ const Home = () => {
         </button>
       ) : (
         // Display the conversation style scenes
-        <div className="relative flex h-[600px] w-full max-w-2xl flex-col justify-between rounded-md border bg-gray-800 p-6 shadow-lg">
+        <div className="relative flex h-[600px] w-full max-w-2xl flex-col justify-between rounded-md border border-gray-200 bg-gray-100 p-6 shadow-lg dark:border-gray-700 dark:bg-gray-900">
           <div className="absolute right-6">
             <ChangeAudioSpeedBtn
               playbackRateOptions={playbackRateOptions}
@@ -230,10 +241,12 @@ const Home = () => {
             ))}
             {/* Inline Dialog Box */}
             {userInputDialog && (
-              <div className="mt-4 rounded-lg border border-gray-600 bg-gray-700 p-4 shadow-lg">
-                <div className="text-white">
+              <div className="mt-4 rounded-lg border bg-gray-200 p-4 shadow-lg dark:border-gray-600 dark:bg-gray-700">
+                <div className="dark:text-white">
                   <h3 className="mb-2 text-lg font-semibold">Input Required</h3>
-                  <p className="mb-4 text-gray-300">{dialogContent}</p>
+                  <p className="mb-4 text-gray-500 dark:text-gray-300">
+                    {dialogContent}
+                  </p>
                   <div className="flex justify-end">
                     <button
                       type="button"
@@ -259,7 +272,7 @@ const Home = () => {
               value={userInput}
               onChange={handleInputChange}
               placeholder="Enter your response here"
-              className="mr-4 flex-grow rounded-md p-2 text-black"
+              className="mr-4 flex-grow rounded-md p-2 dark:text-white"
             />
             <button
               className="rounded bg-blue-500 px-4 py-2 font-semibold text-white hover:bg-blue-700"

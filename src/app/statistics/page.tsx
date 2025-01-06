@@ -55,7 +55,7 @@ export default function Page() {
     (globalSuccessfulEscapes / globalCompletedRuns) * 100;
 
   return (
-    <div className="container mx-auto min-h-screen bg-gray-800 p-8 text-white">
+    <div className="container mx-auto min-h-screen p-8">
       <h1 className="mb-6 text-center text-4xl font-bold">
         Confinement Statistics
       </h1>
