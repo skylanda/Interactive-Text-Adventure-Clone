@@ -98,34 +98,31 @@ const Login = () => {
 
   // Component UI Render
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-900 px-4 py-12 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 dark:bg-gray-900 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8">
-        {/* Login Form Header */}
         <div>
-          <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-white">
+          <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
             Sign in to your account
           </h2>
         </div>
 
-        {/* Main Login Form */}
-        <form className="mt-8 space-y-6" onSubmit={login}>
-          {/* Error Alert Display */}
+        <form
+          className="mt-8 space-y-6 rounded-lg bg-white p-8 shadow-md dark:bg-gray-800"
+          onSubmit={login}
+        >
           {error && (
             <div className="rounded-md bg-red-500 p-4 text-sm text-white">
               {error}
             </div>
           )}
 
-          {/* Success Alert Display */}
           {success && (
             <div className="rounded-md bg-green-500 p-4 text-sm text-white">
               Successfully logged in! Redirecting...
             </div>
           )}
 
-          {/* Form Input Fields Container */}
           <div className="space-y-4 rounded-md shadow-sm">
-            {/* Email Input Field */}
             <div>
               <label htmlFor="email" className="sr-only">
                 Email address
@@ -134,14 +131,13 @@ const Login = () => {
                 id="email"
                 type="email"
                 required
-                className="relative block w-full rounded-md border-0 bg-gray-800 p-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500"
+                className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                 placeholder="Email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
 
-            {/* Password Input Field */}
             <div>
               <label htmlFor="password" className="sr-only">
                 Password
@@ -150,7 +146,7 @@ const Login = () => {
                 id="password"
                 type="password"
                 required
-                className="relative block w-full rounded-md border-0 bg-gray-800 p-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500"
+                className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                 placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -158,7 +154,6 @@ const Login = () => {
             </div>
           </div>
 
-          {/* Submit Button */}
           <div>
             <button
               type="submit"
@@ -169,12 +164,11 @@ const Login = () => {
           </div>
         </form>
 
-        {/* Sign Up Link Section */}
-        <div className="text-center text-sm text-gray-400">
+        <div className="text-center text-sm text-gray-600 dark:text-gray-400">
           Don't have an account?{" "}
           <Link
             href="/signup"
-            className="font-medium text-blue-500 hover:text-blue-400"
+            className="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-500 dark:hover:text-blue-400"
           >
             Sign up here
           </Link>

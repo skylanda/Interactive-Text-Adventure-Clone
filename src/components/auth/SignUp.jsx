@@ -43,13 +43,15 @@ const SignUp = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-900 px-4 py-12 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 dark:bg-gray-900 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8">
         <form
-          className="mt-8 space-y-6 rounded-lg bg-gray-800 p-8 shadow-md"
+          className="mt-8 space-y-6 rounded-lg bg-white p-8 shadow-md dark:bg-gray-800"
           onSubmit={signUp}
         >
-          <h1 className="text-center text-3xl font-bold text-white">Sign Up</h1>
+          <h1 className="text-center text-3xl font-bold text-gray-900 dark:text-white">
+            Sign Up
+          </h1>
 
           {error && (
             <div className="rounded-md bg-red-500 p-4 text-sm text-white">
@@ -70,7 +72,7 @@ const SignUp = () => {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
-              className="relative block w-full rounded-md border-0 bg-gray-700 p-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500"
+              className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
             />
 
             <input
@@ -79,7 +81,7 @@ const SignUp = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="relative block w-full rounded-md border-0 bg-gray-700 p-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500"
+              className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
             />
 
             <input
@@ -88,7 +90,7 @@ const SignUp = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="relative block w-full rounded-md border-0 bg-gray-700 p-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500"
+              className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
             />
 
             <input
@@ -97,7 +99,7 @@ const SignUp = () => {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
-              className="relative block w-full rounded-md border-0 bg-gray-700 p-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500"
+              className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
             />
 
             <input
@@ -106,7 +108,7 @@ const SignUp = () => {
               value={dateOfBirth}
               onChange={(e) => setDateOfBirth(e.target.value)}
               required
-              className="relative block w-full rounded-md border-0 bg-gray-700 p-3 text-white placeholder-gray-400 [color-scheme:dark] focus:ring-2 focus:ring-blue-500"
+              className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 [color-scheme:light] focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:[color-scheme:dark]"
             />
           </div>
 
@@ -117,11 +119,11 @@ const SignUp = () => {
             Sign Up
           </button>
 
-          <p className="mt-2 text-center text-sm text-gray-400">
+          <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
             Already have an account?{" "}
             <Link
               href="/login"
-              className="font-medium text-blue-500 hover:text-blue-400"
+              className="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-500 dark:hover:text-blue-400"
             >
               Login here
             </Link>
