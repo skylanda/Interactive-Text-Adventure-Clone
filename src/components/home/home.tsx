@@ -6,8 +6,12 @@ import { seedData } from "../../app/gamelogic/uploadGameData";
 import { GameStatisticsTracker } from '../../lib/functions/statistics/track-game-statistics';
 import { ChangeAudioSpeedBtn } from "./change-audio-speed-btn";
 import ProtectedRoute from "../auth/ProtectedRoute";
+import { useAuth } from "@/context/AuthContext";
+
 
 const Home = () => {
+  // State to hold the current user
+  const { user } = useAuth();
   // State to hold the game data array
   const [gameData, setGameData] = useState<GameData[]>([]);
   // State to track the current scene index
@@ -66,6 +70,15 @@ const Home = () => {
     if (!isGameStarted) return;
 
     const initializeGame = async () => {
+      // Initialize statistics tracker when game starts
+      const tracker = new GameStatisticsTracker(user.uid);
+      setStatsTracker(tracker);
+
+      // Existing game initialization code
+      await seedData();
+      fetchGameData((data) => {
+        setGameData(data);
+      });
       setIsLoading(true);
       try {
         await seedData();
