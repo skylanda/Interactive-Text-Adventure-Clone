@@ -1,134 +1,137 @@
-import React, { useState } from "react"; // Import React and useState hook for component state management
-import { auth } from "../../firebase"; // Import Firebase authentication instance
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth"; // Firebase auth methods
-import "../../authentication/signup.css"; // Import component styles
-import Link from "next/link"; // Next.js Link component for client-side navigation
-import { useRouter } from "next/navigation"; // Next.js router for programmatic navigation
+import React, { useState } from "react";
+import { auth } from "../../firebase";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-/**
- * SignUp Component
- * Handles user registration functionality with Firebase Authentication
- * @returns {JSX.Element} The SignUp form component
- */
 const SignUp = () => {
-  // State management using useState hooks
-  const [email, setEmail] = useState(""); // Email input state
-  const [password, setPassword] = useState(""); // Password input state
-  const [confirmPassword, setConfirmPassword] = useState(""); // Password confirmation state
-  const [username, setUsername] = useState(""); // Username input state
-  const [dateOfBirth, setDateOfBirth] = useState(""); // Date of birth input state
-  const [error, setError] = useState(""); // Error message state
-  const [success, setSuccess] = useState(false); // Success message state
-  const router = useRouter(); // Initialize Next.js router
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [username, setUsername] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const router = useRouter();
 
-  /**
-   * Handle form submission for user registration
-   * @param {React.FormEvent} e - Form submission event
-   */
   const signUp = (e) => {
-    e.preventDefault(); // Prevent default form submission
-    setError(""); // Clear any existing error messages
-    setSuccess(false); // Reset success state
+    e.preventDefault();
+    setError("");
+    setSuccess(false);
 
-    // Validate password match
     if (password !== confirmPassword) {
       setError("Passwords do not match!");
       return;
     }
 
-    // Create new user account with Firebase
     createUserWithEmailAndPassword(auth, email, password)
       .then((userCredential) => {
-        // Update user profile with username after successful registration
         return updateProfile(userCredential.user, {
           displayName: username,
         });
       })
       .then(() => {
-        // Handle successful registration
-        setSuccess(true); // Show success message
-        // Redirect to login page after 2 second delay
+        setSuccess(true);
         setTimeout(() => {
           router.push("/login");
         }, 2000);
       })
       .catch((error) => {
-        // Handle registration errors
-        setError(error.message); // Display error message
-        console.log(error); // Log error for debugging
+        setError(error.message);
+        console.log(error);
       });
   };
 
   return (
-    <div className="signInContainer">
-      <form className="form" onSubmit={signUp}>
-        <h1>Sign Up</h1>
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 dark:bg-gray-900 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md space-y-8">
+        <form
+          className="mt-8 space-y-6 rounded-lg bg-white p-8 shadow-md dark:bg-gray-800"
+          onSubmit={signUp}
+        >
+          <h1 className="text-center text-3xl font-bold text-gray-900 dark:text-white">
+            Sign Up
+          </h1>
 
-        {/* Conditional error message display */}
-        {error && <p className="error-message">{error}</p>}
+          {error && (
+            <div className="rounded-md bg-red-500 p-4 text-sm text-white">
+              {error}
+            </div>
+          )}
 
-        {/* Conditional success message display */}
-        {success && (
-          <p className="success-message">
-            Account created successfully! Redirecting to login...
+          {success && (
+            <div className="rounded-md bg-green-500 p-4 text-sm text-white">
+              Account created successfully! Redirecting to login...
+            </div>
+          )}
+
+          <div className="space-y-4">
+            <input
+              type="text"
+              placeholder="Enter your username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+            />
+
+            <input
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+            />
+
+            <input
+              type="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+            />
+
+            <input
+              type="password"
+              placeholder="Confirm your password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+            />
+
+            <input
+              type="date"
+              placeholder="Date of Birth"
+              value={dateOfBirth}
+              onChange={(e) => setDateOfBirth(e.target.value)}
+              required
+              className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 [color-scheme:light] focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:[color-scheme:dark]"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="group relative flex w-full justify-center rounded-md bg-blue-600 px-3 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          >
+            Sign Up
+          </button>
+
+          <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
+            Already have an account?{" "}
+            <Link
+              href="/login"
+              className="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-500 dark:hover:text-blue-400"
+            >
+              Login here
+            </Link>
           </p>
-        )}
-
-        {/* Username input field */}
-        <input
-          type="text"
-          placeholder="Enter your username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          required
-        />
-
-        {/* Email input field */}
-        <input
-          type="email"
-          placeholder="Enter your email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-
-        {/* Password input field */}
-        <input
-          type="password"
-          placeholder="Enter your password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-
-        {/* Password confirmation field */}
-        <input
-          type="password"
-          placeholder="Confirm your password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          required
-        />
-
-        {/* Date of birth input field */}
-        <input
-          type="date"
-          placeholder="Date of Birth"
-          value={dateOfBirth}
-          onChange={(e) => setDateOfBirth(e.target.value)}
-          required
-        />
-
-        {/* Form submission button */}
-        <button type="submit">Sign Up</button>
-
-        {/* Login link for existing users */}
-        <p className="login-link">
-          Already have an account? <Link href="/login">Login here</Link>
-        </p>
-      </form>
+        </form>
+      </div>
     </div>
   );
 };
 
-export default SignUp; // Export component for use in other parts of the application
+export default SignUp;
