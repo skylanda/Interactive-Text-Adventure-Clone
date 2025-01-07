@@ -16,18 +16,23 @@ const Home = () => {
   const [userInput, setUserInput] = useState<string>("");
   // Ref to access the audio element
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // State to control loading state
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   // Effect to initialize game data when the game starts
   useEffect(() => {
     if (!isGameStarted) return;
 
     const initializeGame = async () => {
-      // Seed the database with initial data if not present
-      await seedData();
-      // Fetch game data from the database
-      fetchGameData((data) => {
-        setGameData(data);
-      });
+      setIsLoading(true);
+      try {
+        await seedData();
+        await fetchGameData((data) => {
+          setGameData(data);
+        });
+      } finally {
+        setIsLoading(false);
+      }
     };
 
     initializeGame();
@@ -66,7 +71,9 @@ const Home = () => {
         <h1 className="mb-8 text-4xl font-extrabold tracking-tight text-white">
           Confinement
         </h1>
-        {!isGameStarted ? (
+        {isLoading ? (
+          <div className="text-white">Loading...</div>
+        ) : !isGameStarted ? (
           // Button to start the game
           <button
             className="rounded bg-blue-500 px-4 py-2 font-bold text-white hover:bg-blue-700"

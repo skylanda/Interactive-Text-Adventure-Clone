@@ -2,22 +2,28 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import NavBar from "@/components/navbar/navbar";
 import { navigationItems } from "@/components/navbar/nav-items";
-import { Dialog } from "@radix-ui/react-dialog";
 import "@testing-library/jest-dom";
+import { ReactNode } from "react";
 
-// Mock Radix UI Dialog
-jest.mock("@radix-ui/react-dialog", () => ({
-  Dialog: ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
+// Mock Sheet components
+jest.mock("@/components/ui/sheet", () => ({
+  Sheet: ({ children }: { children: ReactNode }) => (
+    <div data-testid="sheet-root">{children}</div>
   ),
-  DialogTrigger: ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
+  SheetTrigger: ({ children }: { children: ReactNode }) => (
+    <div data-testid="sheet-trigger">{children}</div>
   ),
-  DialogContent: ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
+  SheetContent: ({
+    children,
+    ...props
+  }: {
+    children: ReactNode;
+    "data-testid"?: string;
+  }) => (
+    <div data-testid={props["data-testid"] || "sheet-content"}>{children}</div>
   ),
-  DialogTitle: ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
+  SheetClose: ({ children }: { children: ReactNode }) => (
+    <div data-testid="sheet-close">{children}</div>
   ),
 }));
 
@@ -55,11 +61,7 @@ describe("NavBar Component", () => {
   // Mobile Navigation Tests
   describe("Mobile Navigation", () => {
     beforeEach(() => {
-      render(
-        <Dialog defaultOpen>
-          <NavBar />
-        </Dialog>,
-      );
+      render(<NavBar />);
     });
 
     it("should render mobile navigation section", () => {

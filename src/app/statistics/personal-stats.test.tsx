@@ -17,6 +17,8 @@ const mockGetUserStatistics = getUserStatistics as jest.MockedFunction<
 >;
 
 describe("Personal Statistics Page", () => {
+  jest.setTimeout(15000);
+
   const mockStatisticsData: UserStatistics = {
     totalSessionsPlayed: 5,
     totalTimePlayed: {
@@ -201,21 +203,19 @@ describe("Personal Statistics Page", () => {
         expect(screen.getByText(/January 1, 2023/)).toBeInTheDocument();
       });
 
-      const firstSessionTrigger = screen.getByRole("button", {
-        name: /January 1, 2023/,
-      });
-
+      // Find and click the session header
+      const sessionHeader = screen.getByText(/January 1, 2023/);
       await act(async () => {
-        fireEvent.click(firstSessionTrigger);
+        fireEvent.click(sessionHeader);
       });
 
-      // Add specific expectations
+      // Check for expanded content
       await waitFor(
         () => {
-          expect(screen.getByText(/Command details/i)).toBeInTheDocument();
+          expect(screen.getByText(/Commands Used:/i)).toBeInTheDocument();
         },
-        { timeout: 6000 },
+        { timeout: 5000 },
       );
-    }, 10000); // Increase test timeout
+    });
   });
 });

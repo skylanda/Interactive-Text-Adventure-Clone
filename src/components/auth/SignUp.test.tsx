@@ -139,12 +139,16 @@ describe("SignUp Component", () => {
 
   // Test that an error message from Firebase is displayed correctly.
   test("handles firebase error", async () => {
-    const mockError = { code: "auth/email-already-in-use" };
+    // Mock the specific Firebase error
+    const mockError = {
+      code: "auth/email-already-in-use",
+      message: "The email address is already in use.",
+    };
     (createUserWithEmailAndPassword as jest.Mock).mockRejectedValueOnce(
       mockError,
     );
 
-    const { debug } = render(
+    render(
       <TestWrapper>
         <SignUp />
       </TestWrapper>,
@@ -172,24 +176,27 @@ describe("SignUp Component", () => {
       "2000-01-01",
     );
 
-    // Submit form
+    // Submit form and log current state
+    console.log("Before form submission");
     await act(async () => {
       fireEvent.submit(screen.getByRole("button", { name: /sign up/i }));
-      // Allow time for error to be set
-      await new Promise((resolve) => setTimeout(resolve, 100));
     });
+    console.log("After form submission");
 
-    // Debug current DOM state
-    debug();
-
-    // Try different error message variations
+    // Check for error message with more specific text
     await waitFor(
       () => {
-        const errorElement =
-          screen.queryByText(/email.*exists|account.*exists/i) ||
-          screen.queryByText(/already registered/i) ||
-          screen.queryByText(/in use/i);
-        expect(errorElement).toBeInTheDocument();
+        const errorMessages = [
+          "Email already in use",
+          "The email address is already in use",
+          "An account with this email already exists",
+        ];
+
+        const errorElement = errorMessages.some((message) =>
+          screen.queryByText(new RegExp(message, "i")),
+        );
+
+        expect(errorElement).toBeTruthy();
       },
       { timeout: 5000 },
     );
