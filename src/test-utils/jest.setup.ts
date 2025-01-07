@@ -11,6 +11,7 @@ declare global {
       toHaveBeenCalledWith(...args: any[]): R;
       toHaveBeenCalled(): R;
       toHaveValue(value: string | string[] | number | null): R;
+      toHaveClass(className: string): R;
       not: Matchers<R>;
     }
   }

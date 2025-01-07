@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/sheet";
 import { navigationItems } from "./nav-items";
 import { ThemeToggle } from "@/lib/theme/theme-toggle";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 
 /**
  * Mobile navigation component
@@ -48,6 +49,11 @@ export function MobileNav() {
                 </Link>
               </SheetClose>
             ))}
+            <div className="pt-4">
+              <SheetClose asChild>
+                <LogoutButton />
+              </SheetClose>
+            </div>
           </nav>
         </SheetContent>
       </Sheet>
