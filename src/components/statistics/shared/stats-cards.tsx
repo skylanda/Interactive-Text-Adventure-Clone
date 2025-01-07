@@ -1,12 +1,15 @@
-import { UserStatistics } from "@/lib/functions/statistics/types";
+import {
+  GlobalStatistics,
+  UserStatistics,
+} from "@/lib/functions/statistics/types";
 import StatCardLayout from "../stat-card-layout";
 
-interface StatCardsProps {
-  stats: UserStatistics | null;
+interface StatsCardsProps {
+  stats: (UserStatistics | GlobalStatistics) | null;
   isLoading: boolean;
 }
 
-export default function StatCards({ stats, isLoading }: StatCardsProps) {
+export default function StatsCards({ stats, isLoading }: StatsCardsProps) {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       <StatCardLayout title="Total Sessions Played" isLoading={isLoading}>

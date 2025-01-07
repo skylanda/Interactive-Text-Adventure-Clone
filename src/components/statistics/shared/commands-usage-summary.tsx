@@ -16,15 +16,19 @@ function LoadingSkeleton() {
     <CardLayout>
       <div className="space-y-6 p-6">
         {[...Array(2)].map((_, sceneIndex) => (
-          <div key={sceneIndex} className="space-y-4 rounded bg-gray-700 p-4">
-            <Skeleton className="h-8 w-48 bg-gray-600" /> {/* Scene title */}
+          <div
+            key={sceneIndex}
+            className="space-y-4 rounded bg-gray-100 p-4 dark:bg-gray-700"
+          >
+            <Skeleton className="h-8 w-48 bg-gray-300 dark:bg-gray-600" />{" "}
+            {/* Scene title */}
             <div className="space-y-8">
               <div className="space-y-4">
                 <div className="flex items-end justify-between">
-                  <Skeleton className="h-12 w-32 bg-gray-600" />
-                  <Skeleton className="h-12 w-32 bg-gray-600" />
+                  <Skeleton className="h-12 w-32 bg-gray-300 dark:bg-gray-600" />
+                  <Skeleton className="h-12 w-32 bg-gray-300 dark:bg-gray-600" />
                 </div>
-                <Skeleton className="h-4 w-full bg-gray-600" />{" "}
+                <Skeleton className="h-4 w-full bg-gray-300 dark:bg-gray-600" />{" "}
                 {/* Progress bar */}
               </div>
             </div>
@@ -55,7 +59,7 @@ export default function CommandsUsageSummary({
 
   return (
     <CardLayout>
-      <div className="space-y-2 divide-y-2 divide-gray-600 p-6">
+      <div className="space-y-2 divide-y-2 p-6 dark:divide-gray-600">
         {commandUsageSummary.map((scene) => {
           // Calculate total commands used in this scene
           const totalCommandsInScene = scene.commands.reduce(
@@ -73,8 +77,8 @@ export default function CommandsUsageSummary({
           }
 
           return (
-            <div key={scene.sceneID} className="bg-gray-700 p-4 text-left">
-              <h3 className="mb-4 w-fit rounded-lg bg-gray-600 px-2 py-1 text-xl font-semibold">
+            <div key={scene.sceneID} className="p-4 text-left">
+              <h3 className="mb-4 w-fit rounded-lg bg-gray-300 px-2 py-1 text-xl font-semibold text-gray-800 dark:bg-gray-600 dark:text-gray-200">
                 Scene {scene.sceneID}
               </h3>
               <div className="space-y-8">
@@ -94,21 +98,23 @@ export default function CommandsUsageSummary({
                           <div className="text-2xl font-bold">
                             {command1.name}
                           </div>
-                          <div className="text-lg">{command1.count} times</div>
+                          <div className="text-lg text-gray-500 dark:text-gray-400">
+                            {command1.count} times
+                          </div>
                         </div>
                         {command2 && (
                           <div className="text-right">
                             <div className="text-2xl font-bold">
                               {command2.name}
                             </div>
-                            <div className="text-lg">
+                            <div className="text-lg text-gray-500 dark:text-gray-400">
                               {command2.count} times
                             </div>
                           </div>
                         )}
                       </div>
                       <Progress value={percentage1} />
-                      <div className="text-muted-foreground flex justify-between text-sm">
+                      <div className="text-muted-foreground flex justify-between text-sm text-gray-500 dark:text-gray-400">
                         <div>{percentage1.toFixed(1)}%</div>
                         {command2 && <div>{percentage2.toFixed(1)}%</div>}
                       </div>

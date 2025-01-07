@@ -7,6 +7,7 @@ export interface GameData {
   scene: number; // Numeric identifier of the scene
   audio: string; // URL to the audio file for the scene
   transcription: string; // Text transcription of the audio
+  userInput?: boolean;
 }
 
 // Function to fetch game data from Firebase Realtime Database
@@ -24,6 +25,7 @@ export const fetchGameData = (callback: (data: GameData[]) => void): void => {
         scene: data[key].scene,
         audio: data[key].audio,
         transcription: data[key].transcription,
+        userInput: data[key].userInput,
       }));
       callback(formattedData); // Invoke callback with the formatted data
     } else {
