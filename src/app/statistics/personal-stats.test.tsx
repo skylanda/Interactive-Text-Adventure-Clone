@@ -79,6 +79,14 @@ jest.mock("@/lib/functions/statistics/get-user-statistics-data", () => ({
   }),
 }));
 
+jest.mock("@/context/AuthContext", () => ({
+  useAuth: () => ({
+    user: { uid: "123", email: "test@example.com" },
+    loading: false,
+    isAuthenticated: true,
+  }),
+}));
+
 describe("Personal Statistics Page", () => {
   beforeEach(() => {
     jest.clearAllMocks();
