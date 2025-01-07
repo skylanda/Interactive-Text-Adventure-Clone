@@ -45,16 +45,18 @@ function CommandItem({
   command: SessionPlayed["commandsUsed"][0];
 }) {
   return (
-    <div className="flex flex-col rounded-lg bg-gray-800 p-3">
+    <div className="flex flex-col rounded-lg bg-gray-200 p-3 dark:bg-gray-800">
       <div className="flex items-center justify-between">
-        <span className="text-left text-xl font-bold text-gray-200">
+        <span className="text-left text-xl font-bold text-gray-900 dark:text-white">
           {command.name}
         </span>
-        <span className="text-gray-400">
+        <span className="text-gray-500 dark:text-gray-400">
           {new Date(command.timestamp).toLocaleTimeString()}
         </span>
       </div>
-      <p className="text-left text-gray-400">{command.description}</p>
+      <p className="text-left text-gray-500 dark:text-gray-400">
+        {command.description}
+      </p>
     </div>
   );
 }
@@ -71,7 +73,7 @@ function SessionItem({
 }) {
   return (
     <AccordionItem
-      className="border-b border-gray-500"
+      className="border-b border-gray-200 dark:border-gray-800"
       value={`session-${index}`}
     >
       <AccordionTrigger className="px-6 text-left hover:no-underline">
@@ -79,7 +81,10 @@ function SessionItem({
           <div className="text-lg font-bold">
             {formatDate(session.startTime)}
           </div>
-          <div className="text-md text-gray-400" data-testid="session-duration">
+          <div
+            className="text-md text-gray-500 dark:text-gray-400"
+            data-testid="session-duration"
+          >
             Duration: {session.timeSpent.hours}h {session.timeSpent.minutes}m
           </div>
         </div>
@@ -87,7 +92,7 @@ function SessionItem({
       <AccordionContent className="px-6 pb-4">
         <div className="space-y-4">
           <div className="space-y-2">
-            <h4 className="text-left text-lg font-medium text-gray-300">
+            <h4 className="font-medim text-left text-lg font-bold text-gray-900 dark:text-white">
               Commands Used:
             </h4>
             {session.commandsUsed.map((command, index) => (
@@ -109,7 +114,7 @@ function LoadingSkeleton() {
       <div className="space-y-4 p-6">
         {[...Array(3)].map((_, i) => (
           <div key={i} className="space-y-2">
-            <Skeleton className="h-12 w-full bg-gray-600" />
+            <Skeleton className="h-12 w-full bg-gray-200" />
           </div>
         ))}
       </div>
@@ -140,7 +145,7 @@ export default function SessionsStats({
   if (!sessions?.length) {
     return (
       <CardLayout>
-        <div className="p-6 text-center text-gray-400">No sessions found</div>
+        <div className="p-6 text-center text-gray-500">No sessions found</div>
       </CardLayout>
     );
   }
