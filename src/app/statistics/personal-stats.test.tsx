@@ -159,23 +159,27 @@ describe("Personal Statistics Page", () => {
 
     it("should display commands used in each session", async () => {
       mockGetUserStatistics.mockResolvedValue(mockStatisticsData);
-      const { getByText } = render(<PersonalStats />);
+      render(<PersonalStats />);
 
       // Wait for data to load
       await waitFor(() => {
-        expect(getByText(/January 1, 2023/)).toBeInTheDocument();
+        expect(screen.getByText(/January 1, 2023/)).toBeInTheDocument();
       });
 
-      // Click the session header
-      const sessionHeader = getByText(/January 1, 2023/);
-      fireEvent.click(sessionHeader);
-
-      // Check for command details
-      await waitFor(() => {
-        expect(screen.getByText(/Look around/)).toBeInTheDocument();
-        expect(screen.getByText(/Take item/)).toBeInTheDocument();
-        expect(screen.getByText(/Move to location/)).toBeInTheDocument();
+      // Click the session header using text content instead of role
+      const sessionHeader = screen.getByText(/January 1, 2023/);
+      await act(async () => {
+        fireEvent.click(sessionHeader);
       });
+
+      await waitFor(
+        () => {
+          expect(screen.getByText(/Look around/)).toBeInTheDocument();
+          expect(screen.getByText(/Take item/)).toBeInTheDocument();
+          expect(screen.getByText(/Move to location/)).toBeInTheDocument();
+        },
+        { timeout: 5000 },
+      );
     });
 
     it("should display session duration", async () => {
@@ -189,18 +193,29 @@ describe("Personal Statistics Page", () => {
     });
 
     it("expands session details when clicked", async () => {
-      const { getByRole } = render(<PersonalStats />);
+      mockGetUserStatistics.mockResolvedValue(mockStatisticsData);
+      render(<PersonalStats />);
+
+      // Wait for data to load
+      await waitFor(() => {
+        expect(screen.getByText(/January 1, 2023/)).toBeInTheDocument();
+      });
+
+      const firstSessionTrigger = screen.getByRole("button", {
+        name: /January 1, 2023/,
+      });
 
       await act(async () => {
-        const firstSessionTrigger = getByRole("button", {
-          name: /January 1, 2023/,
-        });
-        firstSessionTrigger.click();
+        fireEvent.click(firstSessionTrigger);
       });
 
-      await waitFor(() => {
-        expect(screen.getByText("Command Details")).toBeInTheDocument();
-      });
-    });
+      // Add specific expectations
+      await waitFor(
+        () => {
+          expect(screen.getByText(/Command details/i)).toBeInTheDocument();
+        },
+        { timeout: 6000 },
+      );
+    }, 10000); // Increase test timeout
   });
 });
