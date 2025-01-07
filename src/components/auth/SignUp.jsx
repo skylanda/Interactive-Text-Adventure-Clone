@@ -119,15 +119,17 @@ const SignUp = () => {
             Sign Up
           </button>
 
-          <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
-            Already have an account?{" "}
+          <div className="text-center">
+            <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
+              Already have an account?
+            </p>
             <Link
               href="/login"
-              className="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-500 dark:hover:text-blue-400"
+              className="inline-block rounded-md bg-gray-600 px-4 py-2 text-sm text-white transition-colors hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 dark:hover:bg-gray-500"
             >
-              Login here
+              Log In
             </Link>
-          </p>
+          </div>
         </form>
       </div>
     </div>

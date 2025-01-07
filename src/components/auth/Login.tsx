@@ -162,15 +162,26 @@ const Login = () => {
               Sign in
             </button>
           </div>
+
+          <div className="text-center">
+            <Link
+              href="/reset-password"
+              className="inline-block rounded-md bg-gray-600 px-4 py-2 text-sm text-white transition-colors hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 dark:hover:bg-gray-500"
+            >
+              Forgot Password?
+            </Link>
+          </div>
         </form>
 
-        <div className="text-center text-sm text-gray-600 dark:text-gray-400">
-          Don't have an account?{" "}
+        <div className="text-center">
+          <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
+            Don't have an account?
+          </p>
           <Link
             href="/signup"
-            className="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-500 dark:hover:text-blue-400"
+            className="inline-block rounded-md bg-gray-600 px-4 py-2 text-sm text-white transition-colors hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 dark:hover:bg-gray-500"
           >
-            Sign up here
+            Sign Up
           </Link>
         </div>
       </div>
