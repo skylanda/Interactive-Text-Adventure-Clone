@@ -146,10 +146,10 @@ const Home = () => {
         );
       }
     } else if (userInput.toLowerCase().trim() === "quieter") {
-      const newVolume = Math.max(0, volume - 0.2); // Decrease volume by 10%
+      const newVolume = Math.max(0, volume - 0.2); // Decrease volume by 20%
       handleVolumeChange(newVolume);
     } else if (userInput.toLowerCase().trim() === "louder") {
-      const newVolume = Math.min(1, volume + 0.2); // Increase volume by 10%
+      const newVolume = Math.min(1, volume + 0.2); // Increase volume by 20%
       handleVolumeChange(newVolume);
     } else {
       setDialogContent("Invalid Input, choose between yell or search");
