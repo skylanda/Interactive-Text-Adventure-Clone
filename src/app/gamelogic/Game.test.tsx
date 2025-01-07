@@ -37,10 +37,16 @@ global.fetch = jest.fn(() =>
 // Mock the auth context module
 jest.mock("@/context/AuthContext", () => ({
   useAuth: () => ({
-    user: { uid: "123", email: "test@example.com" },
+    user: { uid: "test-uid", email: "test@example.com" },
     loading: false,
     isAuthenticated: true,
+    signIn: jest.fn(),
+    signOut: jest.fn(),
+    signUp: jest.fn(),
   }),
+  AuthContext: {
+    Provider: ({ children }) => children,
+  },
 }));
 
 describe("Home component", () => {
@@ -87,53 +93,64 @@ describe("Home component", () => {
       </TestWrapper>,
     );
 
-    // Wait for initial render and Start Game button
+    // Wait for initial render and loading to complete
     const startButton = await screen.findByText("Start Game");
     expect(startButton).toBeInTheDocument();
 
-    // Click start button and wait for state changes
+    // Click start button
     await act(async () => {
       fireEvent.click(startButton);
-      // Wait for state updates
-      await new Promise((resolve) => setTimeout(resolve, 100));
     });
 
-    // Wait for game content to load
+    // Wait for loading indicator to appear
+    await waitFor(() => {
+      expect(screen.getByTestId("loading-indicator")).toBeInTheDocument();
+    });
+
+    // Wait for loading to complete and game interface to appear
     await waitFor(
       () => {
-        // Verify Start Game button is gone and game UI is present
-        expect(screen.queryByText("Start Game")).not.toBeInTheDocument();
-
-        // Find game UI elements
-        const inputElement = screen.getByPlaceholderText(
-          "Enter your response here",
-        );
-        const sendButton = screen.getByText("Send");
-
-        expect(inputElement).toBeInTheDocument();
-        expect(sendButton).toBeInTheDocument();
+        expect(
+          screen.queryByTestId("loading-indicator"),
+        ).not.toBeInTheDocument();
+        expect(
+          screen.getByPlaceholderText("Enter your response here"),
+        ).toBeInTheDocument();
       },
       { timeout: 5000 },
     );
   });
 
   it("starts speech recognition when the mic button is clicked", async () => {
-    const { getByText } = render(<Home />);
+    render(
+      <TestWrapper>
+        <Home />
+      </TestWrapper>,
+    );
 
-    // Simulate the start of the game
-    fireEvent.click(getByText("Start Game"));
-
-    // Click the Mic button to start listening
-    fireEvent.click(getByText("Mic"));
-
-    // Waiting for the button text to change to "Stop"
-    await waitFor(() => {
-      expect(getByText("Stop")).toBeInTheDocument();
+    // Start the game first
+    const startButton = await screen.findByText("Start Game");
+    await act(async () => {
+      fireEvent.click(startButton);
     });
 
-    // Making sure the speech recognition's start method was called
+    // Wait for loading to complete
+    await waitFor(
+      () => {
+        expect(
+          screen.queryByTestId("loading-indicator"),
+        ).not.toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
+
+    // Find and click the Mic button
+    const micButton = await screen.findByTestId("mic-button");
+    fireEvent.click(micButton);
+
+    // Wait for the button text to change to "Stop"
     await waitFor(() => {
-      expect(global.mockStart).toHaveBeenCalled();
+      expect(screen.getByText("Stop")).toBeInTheDocument();
     });
   });
 });

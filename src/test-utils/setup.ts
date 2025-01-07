@@ -1,82 +1,50 @@
 import "@testing-library/jest-dom";
-import { mockRouter } from "./router-mock";
-import * as React from "react";
+import { mockAuthContext } from "./mock-auth-context";
 
-// Mock Radix UI Dialog
-jest.mock("@radix-ui/react-dialog", () => {
-  const createComponent = (name: string) => {
-    const Component = ({ children }: { children: React.ReactNode }) =>
-      React.createElement("div", { "data-testid": `dialog-${name}` }, children);
-    Component.displayName = `Dialog.${name}`;
-    return Component;
-  };
-
-  return {
-    Root: createComponent("root"),
-    Trigger: createComponent("trigger"),
-    Portal: createComponent("portal"),
-    Overlay: createComponent("overlay"),
-    Content: createComponent("content"),
-    Title: createComponent("title"),
-    Description: createComponent("description"),
-    Close: createComponent("close"),
-  };
-});
-
-// Mock next/navigation
-jest.mock("next/navigation", () => ({
-  useRouter: () => mockRouter,
-  usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams(),
+// Mock the auth context module
+jest.mock("@/context/AuthContext", () => ({
+  useAuth: () => mockAuthContext,
+  AuthContext: {
+    Provider: ({ children }) => children,
+  },
 }));
 
-// Mock Firebase auth
-jest.mock("firebase/auth", () => ({
-  ...jest.requireActual("firebase/auth"),
-  createUserWithEmailAndPassword: jest.fn(),
-  getAuth: jest.fn(() => ({
-    currentUser: { uid: "test-uid", email: "test@example.com" },
+// Mock window.matchMedia
+Object.defineProperty(window, "matchMedia", {
+  writable: true,
+  value: jest.fn().mockImplementation((query) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: jest.fn(),
+    removeListener: jest.fn(),
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn(),
+    dispatchEvent: jest.fn(),
   })),
-  updateProfile: jest.fn(),
-}));
-
-// Mock Firebase config and database
-jest.mock("@/firebase", () => {
-  const mockDb = {
-    ref: jest.fn().mockImplementation(() => ({
-      get: jest.fn().mockResolvedValue({
-        exists: () => true,
-        val: () => ({
-          1: {
-            id: "1",
-            scene: 1,
-            audio: "/test.mp3",
-            transcription: "Test scene",
-          },
-        }),
-      }),
-      set: jest.fn().mockResolvedValue(undefined),
-      on: jest.fn().mockImplementation((event, callback) => {
-        callback({
-          val: () => ({
-            1: {
-              id: "1",
-              scene: 1,
-              audio: "/test.mp3",
-              transcription: "Test scene",
-            },
-          }),
-        });
-        return () => {};
-      }),
-      off: jest.fn(),
-    })),
-  };
-
-  return {
-    database: mockDb,
-    auth: {
-      currentUser: { uid: "test-uid", email: "test@example.com" },
-    },
-  };
 });
+
+const mockSpeechRecognition = {
+  start: jest.fn(),
+  stop: jest.fn(),
+  addEventListener: jest.fn(),
+  removeEventListener: jest.fn(),
+  continuous: false,
+  interimResults: false,
+  lang: "en-US",
+  onresult: null,
+  onerror: null,
+};
+
+global.SpeechRecognition = jest
+  .fn()
+  .mockImplementation(() => mockSpeechRecognition);
+global.webkitSpeechRecognition = global.SpeechRecognition;
+
+beforeAll(() => {
+  // Mock scrollIntoView
+  Element.prototype.scrollIntoView = jest.fn();
+});
+
+// Export for use in individual tests
+export { mockSpeechRecognition };

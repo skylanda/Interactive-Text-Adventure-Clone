@@ -1,18 +1,14 @@
 import { ReactNode } from "react";
+import { AuthContext, mockAuthContext } from "./mock-auth-context";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { mockRouter } from "./router-mock";
-import { MockAuthProvider } from "./mock-auth-provider";
 
-interface TestWrapperProps {
-  children: ReactNode;
-}
-
-export function TestWrapper({ children }: TestWrapperProps) {
+export function TestWrapper({ children }: { children: ReactNode }) {
   return (
-    <MockAuthProvider>
-      <AppRouterContext.Provider value={mockRouter}>
+    <AppRouterContext.Provider value={mockRouter}>
+      <AuthContext.Provider value={mockAuthContext}>
         {children}
-      </AppRouterContext.Provider>
-    </MockAuthProvider>
+      </AuthContext.Provider>
+    </AppRouterContext.Provider>
   );
 }

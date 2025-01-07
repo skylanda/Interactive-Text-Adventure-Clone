@@ -220,6 +220,7 @@ const Home = () => {
         <button
           className="rounded bg-blue-500 px-4 py-2 font-bold text-white hover:bg-blue-700"
           onClick={() => setIsGameStarted(true)}
+          data-testid="start-game-button"
         >
           Start Game
         </button>
@@ -236,6 +237,7 @@ const Home = () => {
           <div
             className="mb-4 flex-grow overflow-y-auto"
             style={{ maxHeight: "800px" }}
+            data-testid="game-content"
           >
             {gameData.slice(0, currentSceneIndex + 1).map((scene, index) => (
               <div key={index} className="mb-6 flex flex-row items-start">
@@ -285,6 +287,7 @@ const Home = () => {
             <button
               className={`rounded bg-red-500 px-4 py-2 font-semibold text-white hover:bg-red-700 ${isListening ? "bg-red-700" : "bg-red-500"}`}
               onClick={() => setIsListening(!isListening)}
+              data-testid="mic-button"
             >
               {isListening ? "Stop" : "Mic"}
             </button>
@@ -294,10 +297,12 @@ const Home = () => {
               onChange={handleInputChange}
               placeholder="Enter your response here"
               className="mr-4 flex-grow rounded-md p-2 dark:text-white"
+              data-testid="user-input"
             />
             <button
               className="rounded bg-blue-500 px-4 py-2 font-semibold text-white hover:bg-blue-700"
               onClick={handleSendClick}
+              data-testid="send-button"
             >
               Send
             </button>
