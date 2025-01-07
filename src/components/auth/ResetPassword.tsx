@@ -81,6 +81,7 @@ const ResetPassword = () => {
         <form
           className="mt-8 space-y-6 rounded-lg bg-white p-8 shadow-md dark:bg-gray-800"
           onSubmit={handleResetPassword}
+          role="form"
         >
           {error && (
             <div className="rounded-md bg-red-500 p-4 text-sm text-white">
