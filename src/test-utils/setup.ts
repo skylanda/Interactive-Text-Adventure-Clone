@@ -42,50 +42,41 @@ jest.mock("firebase/auth", () => ({
 
 // Mock Firebase config and database
 jest.mock("@/firebase", () => {
-  const createRef = (path: string = "") => ({
-    _path: path,
-    _checkNotDeleted: () => true,
-    child: function (childPath: string) {
-      return createRef(`${this._path}/${childPath}`);
-    },
-    get: jest.fn(() =>
-      Promise.resolve({
-        exists: () => false,
-        val: () => null,
-        ref: this,
+  const mockDb = {
+    ref: jest.fn().mockImplementation(() => ({
+      get: jest.fn().mockResolvedValue({
+        exists: () => true,
+        val: () => ({
+          1: {
+            id: "1",
+            scene: 1,
+            audio: "/test.mp3",
+            transcription: "Test scene",
+          },
+        }),
       }),
-    ),
-    set: jest.fn(() => Promise.resolve()),
-    update: jest.fn(() => Promise.resolve()),
-    on: jest.fn((event: string, callback?: (snapshot: any) => void) => {
-      if (callback) {
+      set: jest.fn().mockResolvedValue(undefined),
+      on: jest.fn().mockImplementation((event, callback) => {
         callback({
           val: () => ({
             1: {
               id: "1",
               scene: 1,
-              audio: "test.mp3",
+              audio: "/test.mp3",
               transcription: "Test scene",
             },
           }),
         });
-      }
-      return () => {};
-    }),
-    off: jest.fn(),
-  });
-
-  const mockDatabase = {
-    ref: function (path: string) {
-      return createRef(path);
-    },
-    _checkNotDeleted: () => true,
+        return () => {};
+      }),
+      off: jest.fn(),
+    })),
   };
 
   return {
+    database: mockDb,
     auth: {
       currentUser: { uid: "test-uid", email: "test@example.com" },
     },
-    database: mockDatabase,
   };
 });

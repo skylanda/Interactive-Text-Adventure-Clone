@@ -27,10 +27,15 @@ const Home = () => {
       setIsLoading(true);
       try {
         await seedData();
+        await new Promise((resolve) => setTimeout(resolve, 100)); // Ensure loading state is visible
         await fetchGameData((data) => {
+          console.log("Game data received:", data);
           setGameData(data);
+          setCurrentSceneIndex(0);
+          setIsLoading(false);
         });
-      } finally {
+      } catch (error) {
+        console.error("Error initializing game:", error);
         setIsLoading(false);
       }
     };
@@ -65,6 +70,22 @@ const Home = () => {
   // Determine the current scene based on the index
   const currentScene = gameData[currentSceneIndex] || null;
 
+  // Render audio element separately for better control
+  const renderAudioElement = (scene: GameData) => {
+    return (
+      <audio
+        ref={audioRef}
+        controls
+        className="mt-2 w-full"
+        autoPlay
+        data-testid="game-audio"
+      >
+        <source src={scene.audio} type="audio/mp3" />
+        Your browser does not support the audio element.
+      </audio>
+    );
+  };
+
   return (
     <ProtectedRoute>
       <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 p-8">
@@ -72,7 +93,9 @@ const Home = () => {
           Confinement
         </h1>
         {isLoading ? (
-          <div className="text-white">Loading...</div>
+          <div className="text-white" data-testid="loading-indicator">
+            Loading...
+          </div>
         ) : !isGameStarted ? (
           // Button to start the game
           <button
@@ -99,16 +122,7 @@ const Home = () => {
                     <p className="text-md mb-2 font-semibold">
                       {scene.transcription}
                     </p>
-                    <audio
-                      key={index}
-                      ref={index === currentSceneIndex ? audioRef : null}
-                      controls
-                      className="mt-2 w-full"
-                      autoPlay={index === currentSceneIndex}
-                    >
-                      <source src={scene.audio} type="audio/mp3" />
-                      Your browser does not support the audio element.
-                    </audio>
+                    {renderAudioElement(scene)}
                   </div>
                 </div>
               ))}

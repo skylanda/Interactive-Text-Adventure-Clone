@@ -121,6 +121,7 @@ describe("Login Component", () => {
   test("handles successful login", async () => {
     // Mock successful authentication
     (signInWithEmailAndPassword as jest.Mock).mockResolvedValueOnce({});
+
     render(
       <TestWrapper>
         <Login />
@@ -140,6 +141,7 @@ describe("Login Component", () => {
     // Submit form and verify success message and navigation
     fireEvent.submit(screen.getByRole("button", { name: /sign in/i }));
 
+    // Wait for success message
     await waitFor(() => {
       expect(
         screen.getByText("Successfully logged in! Redirecting..."),
@@ -151,7 +153,7 @@ describe("Login Component", () => {
       () => {
         expect(mockRouter.push).toHaveBeenCalledWith("/");
       },
-      { timeout: 2000 }, // Allow time for redirect
+      { timeout: 2000 },
     );
   });
 
