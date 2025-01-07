@@ -1,5 +1,10 @@
 import Home from "@/components/home/home";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
 export default function HomePage() {
-  return <Home />;
+  return (
+    <ProtectedRoute>
+      <Home />
+    </ProtectedRoute>
+  );
 }

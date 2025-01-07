@@ -7,6 +7,7 @@ export interface GameData {
   scene: number; // Numeric identifier of the scene
   audio: string; // URL to the audio file for the scene
   transcription: string; // Text transcription of the audio
+  userInput?: boolean;
 }
 
 // Function to fetch game data from Firebase Realtime Database

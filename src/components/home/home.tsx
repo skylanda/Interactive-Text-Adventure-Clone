@@ -5,6 +5,7 @@ import { fetchGameData, GameData } from "../../app/gamelogic/gameLogic";
 import { seedData } from "../../app/gamelogic/uploadGameData";
 import { GameStatisticsTracker } from '../../lib/functions/statistics/track-game-statistics';
 import { ChangeAudioSpeedBtn } from "./change-audio-speed-btn";
+import ProtectedRoute from "../auth/ProtectedRoute";
 
 const Home = () => {
   // State to hold the game data array
@@ -30,7 +31,7 @@ const Home = () => {
   recognition.lang = "en-US";
 
   // Handle the result event of speech recognition
-  recognition.onresult = (event) => {
+  recognition.onresult = (event: SpeechRecognitionEvent) => {
     const transcript = event.results[0][0].transcript.trim();
     setUserInput(transcript);
     setIsListening(false);
@@ -57,21 +58,28 @@ const Home = () => {
   const playbackRateOptions = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
   // State to store the playback rate
   const [playbackRate, setPlaybackRate] = useState<number>(1);
+  // State to control loading state
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   // Effect to initialize game data when the game starts
   useEffect(() => {
     if (!isGameStarted) return;
 
     const initializeGame = async () => {
-      // Initialize statistics tracker when game starts
-      const tracker = new GameStatisticsTracker("e72M3YCTdCSklyATZq39ZBEVR5t1"); // Replace with actual user ID
-      setStatsTracker(tracker);
-
-      // Existing game initialization code
-      await seedData();
-      fetchGameData((data) => {
-        setGameData(data);
-      });
+      setIsLoading(true);
+      try {
+        await seedData();
+        await new Promise((resolve) => setTimeout(resolve, 100)); // Ensure loading state is visible
+        await fetchGameData((data) => {
+          console.log("Game data received:", data);
+          setGameData(data);
+          setCurrentSceneIndex(0);
+          setIsLoading(false);
+        });
+      } catch (error) {
+        console.error("Error initializing game:", error);
+        setIsLoading(false);
+      }
     };
 
     initializeGame();
@@ -223,24 +231,44 @@ const Home = () => {
     }
   }, [playbackRate]);
 
+  // Render audio element separately for better control
+  const renderAudioElement = (scene: GameData) => {
+    return (
+      <audio
+        ref={audioRef}
+        controls
+        className="mt-2 w-full"
+        autoPlay
+        data-testid="game-audio"
+      >
+        <source src={scene.audio} type="audio/mp3" />
+        Your browser does not support the audio element.
+      </audio>
+    );
+  };
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 p-8">
-      <h1 className="mb-8 text-4xl font-extrabold tracking-tight text-white">
+    <main className="flex min-h-screen flex-col items-center justify-center p-8">
+      <h1 className="mb-8 text-4xl font-extrabold tracking-tight">
         Confinement
       </h1>
 
-      {/* Tailwind Dialog */}
-      {!isGameStarted ? (
+      {isLoading ? (
+        <div className="text-white" data-testid="loading-indicator">
+          Loading...
+        </div>
+      ) : !isGameStarted ? (
         // Button to start the game
         <button
           className="rounded bg-blue-500 px-4 py-2 font-bold text-white hover:bg-blue-700"
           onClick={() => setIsGameStarted(true)}
+          data-testid="start-game-button"
         >
           Start Game
         </button>
       ) : (
         // Display the conversation style scenes
-        <div className="relative flex h-[600px] w-full max-w-2xl flex-col justify-between rounded-md border bg-gray-800 p-6 shadow-lg">
+        <div className="relative flex h-[600px] w-full max-w-2xl flex-col justify-between rounded-md border border-gray-200 bg-gray-100 p-6 shadow-lg dark:border-gray-700 dark:bg-gray-900">
           <div className="absolute right-6">
             <ChangeAudioSpeedBtn
               playbackRateOptions={playbackRateOptions}
@@ -251,6 +279,7 @@ const Home = () => {
           <div
             className="mb-4 flex-grow overflow-y-auto"
             style={{ maxHeight: "800px" }}
+            data-testid="game-content"
           >
             {gameData.slice(0, currentSceneIndex + 1).map((scene, index) => (
               <div key={index} className="mb-6 flex flex-row items-start">
@@ -277,10 +306,12 @@ const Home = () => {
             ))}
             {/* Inline Dialog Box */}
             {userInputDialog && (
-              <div className="mt-4 rounded-lg border border-gray-600 bg-gray-700 p-4 shadow-lg">
-                <div className="text-white">
+              <div className="mt-4 rounded-lg border bg-gray-200 p-4 shadow-lg dark:border-gray-600 dark:bg-gray-700">
+                <div className="dark:text-white">
                   <h3 className="mb-2 text-lg font-semibold">Input Required</h3>
-                  <p className="mb-4 text-gray-300">{dialogContent}</p>
+                  <p className="mb-4 text-gray-500 dark:text-gray-300">
+                    {dialogContent}
+                  </p>
                   <div className="flex justify-end">
                     <button
                       type="button"
@@ -298,6 +329,7 @@ const Home = () => {
             <button
               className={`rounded bg-red-500 px-4 py-2 font-semibold text-white hover:bg-red-700 ${isListening ? "bg-red-700" : "bg-red-500"}`}
               onClick={() => setIsListening(!isListening)}
+              data-testid="mic-button"
             >
               {isListening ? "Stop" : "Mic"}
             </button>
@@ -306,11 +338,13 @@ const Home = () => {
               value={userInput}
               onChange={handleInputChange}
               placeholder="Enter your response here"
-              className="mr-4 flex-grow rounded-md p-2 text-black"
+              className="mr-4 flex-grow rounded-md p-2 dark:text-white"
+              data-testid="user-input"
             />
             <button
               className="rounded bg-blue-500 px-4 py-2 font-semibold text-white hover:bg-blue-700"
               onClick={handleSendClick}
+              data-testid="send-button"
             >
               Send
             </button>
