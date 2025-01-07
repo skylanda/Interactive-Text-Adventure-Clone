@@ -5,6 +5,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+import { useId } from "react";
 
 export function ChangeAudioSpeedBtn({
   playbackRateOptions,
@@ -15,12 +17,20 @@ export function ChangeAudioSpeedBtn({
   playbackRate: number;
   setPlaybackRate: React.Dispatch<React.SetStateAction<number>>;
 }) {
+  const listId = useId();
+
   return (
     <Select
       value={`${playbackRate}`}
       onValueChange={(value) => setPlaybackRate(parseFloat(value))}
     >
-      <SelectTrigger className="dark:border-gray-500 dark:bg-gray-700">
+      <SelectTrigger
+        className="w-[180px]"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        data-testid="speed-select-trigger"
+      >
         <SelectValue placeholder={`${playbackRate}x`} />
       </SelectTrigger>
       <SelectContent>

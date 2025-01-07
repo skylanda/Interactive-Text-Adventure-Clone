@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { fetchGameData, GameData } from "../../app/gamelogic/gameLogic";
 import { seedData } from "../../app/gamelogic/uploadGameData";
 import { ChangeAudioSpeedBtn } from "./change-audio-speed-btn";
+import ProtectedRoute from "../auth/ProtectedRoute";
 
 const Home = () => {
   // State to hold the game data array
@@ -29,7 +30,7 @@ const Home = () => {
   recognition.lang = "en-US";
 
   // Handle the result event of speech recognition
-  recognition.onresult = (event) => {
+  recognition.onresult = (event: SpeechRecognitionEvent) => {
     const transcript = event.results[0][0].transcript.trim();
     setUserInput(transcript);
     setIsListening(false);
@@ -54,18 +55,28 @@ const Home = () => {
   const playbackRateOptions = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
   // State to store the playback rate
   const [playbackRate, setPlaybackRate] = useState<number>(1);
+  // State to control loading state
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   // Effect to initialize game data when the game starts
   useEffect(() => {
     if (!isGameStarted) return;
 
     const initializeGame = async () => {
-      // Seed the database with initial data if not present
-      await seedData();
-      // Fetch game data from the database
-      fetchGameData((data) => {
-        setGameData(data);
-      });
+      setIsLoading(true);
+      try {
+        await seedData();
+        await new Promise((resolve) => setTimeout(resolve, 100)); // Ensure loading state is visible
+        await fetchGameData((data) => {
+          console.log("Game data received:", data);
+          setGameData(data);
+          setCurrentSceneIndex(0);
+          setIsLoading(false);
+        });
+      } catch (error) {
+        console.error("Error initializing game:", error);
+        setIsLoading(false);
+      }
     };
 
     initializeGame();
@@ -74,16 +85,7 @@ const Home = () => {
   // Function to play the next scene
   const playNextScene = () => {
     if (gameData.length > 0 && currentSceneIndex < gameData.length - 1) {
-      if (gameData[currentSceneIndex].userInput == false) {
-        setCurrentSceneIndex(currentSceneIndex + 1);
-        setTimeout(() => {
-          audioRef.current?.play();
-        }, 100);
-      } else {
-        setUserInputDialog(true);
-        setDialogContent(gameData[currentSceneIndex].transcription);
-      }
-      if (gameData[currentSceneIndex].userInput == false) {
+      if (!gameData[currentSceneIndex].userInput) {
         setCurrentSceneIndex(currentSceneIndex + 1);
         setTimeout(() => {
           audioRef.current?.play();
@@ -187,18 +189,38 @@ const Home = () => {
     }
   }, [playbackRate]);
 
+  // Render audio element separately for better control
+  const renderAudioElement = (scene: GameData) => {
+    return (
+      <audio
+        ref={audioRef}
+        controls
+        className="mt-2 w-full"
+        autoPlay
+        data-testid="game-audio"
+      >
+        <source src={scene.audio} type="audio/mp3" />
+        Your browser does not support the audio element.
+      </audio>
+    );
+  };
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-8">
       <h1 className="mb-8 text-4xl font-extrabold tracking-tight">
         Confinement
       </h1>
 
-      {/* Tailwind Dialog */}
-      {!isGameStarted ? (
+      {isLoading ? (
+        <div className="text-white" data-testid="loading-indicator">
+          Loading...
+        </div>
+      ) : !isGameStarted ? (
         // Button to start the game
         <button
           className="rounded bg-blue-500 px-4 py-2 font-bold text-white hover:bg-blue-700"
           onClick={() => setIsGameStarted(true)}
+          data-testid="start-game-button"
         >
           Start Game
         </button>
@@ -215,6 +237,7 @@ const Home = () => {
           <div
             className="mb-4 flex-grow overflow-y-auto"
             style={{ maxHeight: "800px" }}
+            data-testid="game-content"
           >
             {gameData.slice(0, currentSceneIndex + 1).map((scene, index) => (
               <div key={index} className="mb-6 flex flex-row items-start">
@@ -264,6 +287,7 @@ const Home = () => {
             <button
               className={`rounded bg-red-500 px-4 py-2 font-semibold text-white hover:bg-red-700 ${isListening ? "bg-red-700" : "bg-red-500"}`}
               onClick={() => setIsListening(!isListening)}
+              data-testid="mic-button"
             >
               {isListening ? "Stop" : "Mic"}
             </button>
@@ -273,10 +297,12 @@ const Home = () => {
               onChange={handleInputChange}
               placeholder="Enter your response here"
               className="mr-4 flex-grow rounded-md p-2 dark:text-white"
+              data-testid="user-input"
             />
             <button
               className="rounded bg-blue-500 px-4 py-2 font-semibold text-white hover:bg-blue-700"
               onClick={handleSendClick}
+              data-testid="send-button"
             >
               Send
             </button>

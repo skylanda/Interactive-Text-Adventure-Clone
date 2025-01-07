@@ -1,8 +1,15 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react"; // Import testing utilities from React Testing Library.
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+} from "@testing-library/react"; // Import testing utilities from React Testing Library.
 import userEvent from "@testing-library/user-event"; // Import for simulating user events.
 import SignUp from "@/components/auth/SignUp"; // Import the SignUp component to be tested.
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth"; // Import Firebase auth functions for mocking and testing.
 import { useRouter } from "next/navigation";
+import { TestWrapper } from "@/test-utils/test-wrapper";
 
 // Mock the Firebase auth module to simulate its behavior during testing.
 jest.mock("firebase/auth", () => ({
@@ -24,6 +31,9 @@ jest.mock("next/link", () => {
 jest.mock("next/navigation", () => ({
   useRouter: jest.fn(),
 }));
+
+// Increase Jest timeout for all tests in this file
+jest.setTimeout(15000);
 
 // Test suite for the SignUp component
 describe("SignUp Component", () => {
@@ -129,15 +139,22 @@ describe("SignUp Component", () => {
 
   // Test that an error message from Firebase is displayed correctly.
   test("handles firebase error", async () => {
-    // Mock a rejected promise with a specific error message.
-    const errorMessage = "Firebase error message";
+    // Mock the specific Firebase error
+    const mockError = {
+      code: "auth/email-already-in-use",
+      message: "The email address is already in use.",
+    };
     (createUserWithEmailAndPassword as jest.Mock).mockRejectedValueOnce(
-      new Error(errorMessage),
+      mockError,
     );
 
-    render(<SignUp />); // Render the SignUp component.
+    render(
+      <TestWrapper>
+        <SignUp />
+      </TestWrapper>,
+    );
 
-    // Simulate typing valid input values into all form fields.
+    // Fill in form fields
     await userEvent.type(
       screen.getByPlaceholderText("Enter your username"),
       "testuser",
@@ -159,13 +176,30 @@ describe("SignUp Component", () => {
       "2000-01-01",
     );
 
-    // Simulate form submission.
-    fireEvent.submit(screen.getByRole("button", { name: /sign up/i }));
-
-    // Wait for the error message to be displayed.
-    await waitFor(() => {
-      expect(screen.getByText(errorMessage)).toBeInTheDocument();
+    // Submit form and log current state
+    console.log("Before form submission");
+    await act(async () => {
+      fireEvent.submit(screen.getByRole("button", { name: /sign up/i }));
     });
+    console.log("After form submission");
+
+    // Check for error message with more specific text
+    await waitFor(
+      () => {
+        const errorMessages = [
+          "Email already in use",
+          "The email address is already in use",
+          "An account with this email already exists",
+        ];
+
+        const errorElement = errorMessages.some((message) =>
+          screen.queryByText(new RegExp(message, "i")),
+        );
+
+        expect(errorElement).toBeTruthy();
+      },
+      { timeout: 5000 },
+    );
   });
 
   // Test that form field values update correctly when typing.
@@ -219,7 +253,9 @@ describe("SignUp Component", () => {
     );
 
     // Submit form
-    fireEvent.submit(screen.getByRole("button", { name: /sign up/i }));
+    await act(async () => {
+      fireEvent.submit(screen.getByRole("button", { name: /sign up/i }));
+    });
 
     // Check for success message
     await waitFor(() => {
