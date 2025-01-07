@@ -124,6 +124,11 @@ const Home = () => {
       updateGamePath("search");
       updateGamePath("search");
       setUserInputDialog(false);
+    } else if (userInput.toLowerCase().trim() == "repeat") {
+      if (audioRef.current) {
+        audioRef.current.currentTime = 0;
+        audioRef.current.play();
+      }
     } else if (userInput.toLowerCase().trim() == "faster") {
       // Increase playback rate to the next value in the playbackRateOptions array
       const idx = playbackRateOptions.indexOf(playbackRate);
@@ -152,7 +157,7 @@ const Home = () => {
       const newVolume = Math.min(1, volume + 0.2); // Increase volume by 20%
       handleVolumeChange(newVolume);
     } else {
-      setDialogContent("Invalid Input, choose between yell or search");
+      setDialogContent("Invalid Input, choose between yell, search, or repeat");
     }
     setUserInput("");
   };
@@ -276,6 +281,7 @@ const Home = () => {
                     className="mt-2 w-full"
                     autoPlay={index === currentSceneIndex}
                     onLoadedMetadata={(e) => (e.currentTarget.volume = volume)}
+                    data-testid="game-audio"
                   >
                     <source src={scene.audio} type="audio/mp3" />
                   </audio>
