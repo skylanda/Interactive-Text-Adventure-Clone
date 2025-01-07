@@ -8,15 +8,15 @@ export default function AuthRequired() {
   const attemptedPath = searchParams.get("from") || "/";
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gray-900 px-4 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
       <div className="space-y-6">
-        <h1 className="text-4xl font-bold text-white">
+        <h1 className="text-4xl font-bold">
           Authentication Required
         </h1>
-        <p className="text-xl text-gray-300">
+        <p className="text-xl">
           You must be logged in to access this feature of the website
         </p>
-        <p className="text-gray-400">
+        <p>
           Attempted to access: {decodeURIComponent(attemptedPath)}
         </p>
         <div className="space-x-4">
