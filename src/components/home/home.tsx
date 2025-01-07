@@ -5,6 +5,7 @@ import { fetchGameData, GameData } from "../../app/gamelogic/gameLogic";
 import { seedData } from "../../app/gamelogic/uploadGameData";
 import { ChangeAudioSpeedBtn } from "./change-audio-speed-btn";
 import { Help } from "./help-modal";
+import ProtectedRoute from "../auth/ProtectedRoute";
 
 const Home = () => {
   // State to hold the game data array
@@ -30,7 +31,7 @@ const Home = () => {
   recognition.lang = "en-US";
 
   // Handle the result event of speech recognition
-  recognition.onresult = (event) => {
+  recognition.onresult = (event: SpeechRecognitionEvent) => {
     const transcript = event.results[0][0].transcript.trim();
     setUserInput(transcript);
     setIsListening(false);
@@ -54,18 +55,28 @@ const Home = () => {
   const playbackRateOptions = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
   // State to store the playback rate
   const [playbackRate, setPlaybackRate] = useState<number>(1);
+  // State to control loading state
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   // Effect to initialize game data when the game starts
   useEffect(() => {
     if (!isGameStarted) return;
 
     const initializeGame = async () => {
-      // Seed the database with initial data if not present
-      await seedData();
-      // Fetch game data from the database
-      fetchGameData((data) => {
-        setGameData(data);
-      });
+      setIsLoading(true);
+      try {
+        await seedData();
+        await new Promise((resolve) => setTimeout(resolve, 100)); // Ensure loading state is visible
+        await fetchGameData((data) => {
+          console.log("Game data received:", data);
+          setGameData(data);
+          setCurrentSceneIndex(0);
+          setIsLoading(false);
+        });
+      } catch (error) {
+        console.error("Error initializing game:", error);
+        setIsLoading(false);
+      }
     };
 
     initializeGame();
@@ -74,7 +85,7 @@ const Home = () => {
   // Function to play the next scene
   const playNextScene = () => {
     if (gameData.length > 0 && currentSceneIndex < gameData.length - 1) {
-      if (gameData[currentSceneIndex].userInput == false) {
+      if (!gameData[currentSceneIndex].userInput) {
         setCurrentSceneIndex(currentSceneIndex + 1);
         setTimeout(() => {
           audioRef.current?.play();
@@ -193,6 +204,22 @@ const Home = () => {
     }
   }, [playbackRate]);
 
+  // Render audio element separately for better control
+  const renderAudioElement = (scene: GameData) => {
+    return (
+      <audio
+        ref={audioRef}
+        controls
+        className="mt-2 w-full"
+        autoPlay
+        data-testid="game-audio"
+      >
+        <source src={scene.audio} type="audio/mp3" />
+        Your browser does not support the audio element.
+      </audio>
+    );
+  };
+
   return (
     <main className="flex min-h-screen flex-col items-center bg-gray-900 p-4">
       {!isGameStarted ? (
@@ -219,7 +246,11 @@ const Home = () => {
             />
             <Help />
           </div>
-          <div className="mb-4 flex-grow overflow-y-auto">
+          <div
+            className="mb-4 flex-grow overflow-y-auto"
+            style={{ maxHeight: "800px" }}
+            data-testid="game-content"
+          >
             {gameData.slice(0, currentSceneIndex + 1).map((scene, index) => (
               <div key={index} className="mb-4 flex flex-row items-start">
                 <div className="flex-shrink-0">
@@ -245,10 +276,12 @@ const Home = () => {
             ))}
             {/* Inline Dialog Box */}
             {userInputDialog && (
-              <div className="mt-4 rounded-lg border border-gray-600 bg-gray-700 p-4 shadow-lg">
-                <div className="text-white">
+              <div className="mt-4 rounded-lg border bg-gray-200 p-4 shadow-lg dark:border-gray-600 dark:bg-gray-700">
+                <div className="dark:text-white">
                   <h3 className="mb-2 text-lg font-semibold">Input Required</h3>
-                  <p className="mb-4 text-gray-300">{dialogContent}</p>
+                  <p className="mb-4 text-gray-500 dark:text-gray-300">
+                    {dialogContent}
+                  </p>
                   <div className="flex justify-end">
                     <button
                       type="button"
@@ -268,6 +301,7 @@ const Home = () => {
                 isListening ? "bg-red-700" : "bg-red-500 hover:bg-red-700"
               }`}
               onClick={() => setIsListening(!isListening)}
+              data-testid="mic-button"
             >
               {isListening ? "Stop" : "Mic"}
             </button>
@@ -276,11 +310,13 @@ const Home = () => {
               value={userInput}
               onChange={handleInputChange}
               placeholder="Enter your response here"
-              className="w-full rounded-md p-2 text-black sm:mr-4 sm:w-auto sm:flex-grow"
+              className="w-full rounded-md p-2 dark:text-white  sm:mr-4 sm:w-auto sm:flex-grow"
+              data-testid="user-input"
             />
             <button
               className="w-full rounded bg-blue-500 px-4 py-2 font-semibold text-white hover:bg-blue-700 sm:w-auto"
               onClick={handleSendClick}
+              data-testid="send-button"
             >
               Send
             </button>

@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export default function Page() {
   return (
-    <div className="min-h-screen p-8 text-white">
+    <div className="min-h-screen p-8">
       <h1 className="mb-6 text-center text-4xl font-bold">About Confinement</h1>
       <section className="mb-4">
         <h2 className="text-3xl font-semibold">Controls</h2>
