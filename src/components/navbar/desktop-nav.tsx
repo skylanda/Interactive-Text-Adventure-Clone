@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { navigationItems } from "./nav-items";
 import { ThemeToggle } from "@/lib/theme/theme-toggle";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 
 /**
  * Desktop navigation component
@@ -23,6 +24,7 @@ export function DesktopNav() {
         </Link>
       ))}
       <ThemeToggle />
+      <LogoutButton />
     </div>
   );
 }
