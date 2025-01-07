@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { fetchGameData, GameData } from "../../app/gamelogic/gameLogic";
 import { seedData } from "../../app/gamelogic/uploadGameData";
 import { ChangeAudioSpeedBtn } from "./change-audio-speed-btn";
+import { ChangeVolumeSlider } from "./change-volume-slider";
 import ProtectedRoute from "../auth/ProtectedRoute";
 
 const Home = () => {
@@ -57,6 +58,17 @@ const Home = () => {
   const [playbackRate, setPlaybackRate] = useState<number>(1);
   // State to control loading state
   const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  // Add a new state for volume
+  const [volume, setVolume] = useState<number>(1); // Default volume is 100%
+
+  // Add a function to handle volume changes
+  const handleVolumeChange = (newVolume: number) => {
+    if (audioRef.current) {
+      audioRef.current.volume = newVolume;
+    }
+    setVolume(newVolume);
+  };
 
   // Effect to initialize game data when the game starts
   useEffect(() => {
@@ -124,6 +136,21 @@ const Home = () => {
       if (idx > 0) {
         setPlaybackRate(playbackRateOptions[idx - 1]);
       }
+    } else if (userInput.toLowerCase().trim().startsWith("volume ")) {
+      const vol = parseFloat(userInput.split(" ")[1]);
+      if (!isNaN(vol) && vol >= 0 && vol <= 1) {
+        handleVolumeChange(vol);
+      } else {
+        setDialogContent(
+          "Invalid volume. Please enter a value between 0 and 1.",
+        );
+      }
+    } else if (userInput.toLowerCase().trim() === "quieter") {
+      const newVolume = Math.max(0, volume - 0.2); // Decrease volume by 20%
+      handleVolumeChange(newVolume);
+    } else if (userInput.toLowerCase().trim() === "louder") {
+      const newVolume = Math.min(1, volume + 0.2); // Increase volume by 20%
+      handleVolumeChange(newVolume);
     } else {
       setDialogContent("Invalid Input, choose between yell or search");
     }
@@ -189,21 +216,13 @@ const Home = () => {
     }
   }, [playbackRate]);
 
-  // Render audio element separately for better control
-  const renderAudioElement = (scene: GameData) => {
-    return (
-      <audio
-        ref={audioRef}
-        controls
-        className="mt-2 w-full"
-        autoPlay
-        data-testid="game-audio"
-      >
-        <source src={scene.audio} type="audio/mp3" />
-        Your browser does not support the audio element.
-      </audio>
-    );
-  };
+  // Ensure the useEffect hook that updates the audio element's volume is correctly implemented
+  useEffect(() => {
+    const audios = document.querySelectorAll("audio");
+    audios.forEach((audio) => {
+      audio.volume = volume;
+    });
+  }, [volume]);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-8">
@@ -256,6 +275,7 @@ const Home = () => {
                     controls
                     className="mt-2 w-full"
                     autoPlay={index === currentSceneIndex}
+                    onLoadedMetadata={(e) => (e.currentTarget.volume = volume)}
                   >
                     <source src={scene.audio} type="audio/mp3" />
                   </audio>
@@ -307,6 +327,7 @@ const Home = () => {
               Send
             </button>
           </div>
+          <ChangeVolumeSlider volume={volume} setVolume={setVolume} />
         </div>
       )}
     </main>
