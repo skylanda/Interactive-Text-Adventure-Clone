@@ -33,7 +33,7 @@ export function LogoutButton() {
     <div className="relative">
       <button
         onClick={handleLogout}
-        className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 dark:hover:bg-red-800"
+        className="hover:text-gray-500 dark:hover:text-gray-400"
       >
         Logout
       </button>

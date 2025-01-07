@@ -25,23 +25,21 @@ export const Help = () => {
                   <li>Use the dropdown to adjust audio playback speed</li>
                   <li>Click the microphone button to use voice input</li>
                   <li>Type in the text box for written responses</li>
+                  <li>Use the volume slider to adjust the audio volume</li>
                 </ul>
               </section>
 
               <section>
                 <h3 className="mb-2 font-semibold">Special Commands</h3>
+                <p><i>Speak or type the following commands for additional playback controls</i></p>
+                <br></br>
                 <ul className="list-inside list-disc space-y-1 text-gray-300">
-                  <li><strong>repeat:</strong> Replay the current scene's audio</li>
+                  <li><strong>repeat:</strong> Replay the last audio</li>
                   <li><strong>exit:</strong> End the current game session</li>
-                </ul>
-              </section>
-
-              <section>
-                <h3 className="mb-2 font-semibold">Tips</h3>
-                <ul className="list-inside list-disc space-y-1 text-gray-300">
-                  <li>Listen carefully to the scene descriptions</li>
-                  <li>Your choices affect how the story unfolds</li>
-                  <li>You can always repeat a scene if you missed something</li>
+                  <li><strong>quieter:</strong> Decrease the volume</li>
+                  <li><strong>louder:</strong> Increase the volume</li>
+                  <li><strong>faster:</strong> Increase the playback spped</li>
+                  <li><strong>slower:</strong> Deccrease the playback spped</li>
                 </ul>
               </section>
             </div>

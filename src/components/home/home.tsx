@@ -225,11 +225,11 @@ const Home = () => {
   }, [volume]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center bg-gray-900 p-4">
+    <main className="flex min-h-screen flex-col items-center p-4">
       {!isGameStarted ? (
         // Start screen with title and button
-        <div className="flex min-h-screen flex-col items-center justify-center">
-          <h1 className="mb-8 text-4xl font-extrabold tracking-tight text-white">
+        <div className="flex min-h-screen flex-col items-center justify-center text-center">
+          <h1 className="mb-8 text-4xl font-extrabold tracking-tight">
             Welcome to Confinement
           </h1>
           <button
@@ -241,7 +241,7 @@ const Home = () => {
         </div>
       ) : (
         // Game screen - now takes up full width/height
-        <div className="relative flex h-[90vh] w-full max-w-4xl flex-col justify-between rounded-md border bg-gray-800 p-4 shadow-lg">
+        <div className="relative flex h-[90vh] w-full max-w-4xl flex-col justify-between rounded-md border p-4 shadow-lg">
           <div className="absolute right-4 top-4 flex items-center">
             <ChangeAudioSpeedBtn
               playbackRateOptions={playbackRateOptions}
@@ -281,10 +281,10 @@ const Home = () => {
             ))}
             {/* Inline Dialog Box */}
             {userInputDialog && (
-              <div className="mt-4 rounded-lg border bg-gray-200 p-4 shadow-lg dark:border-gray-600 dark:bg-gray-700">
-                <div className="dark:text-white">
+              <div className="mt-4 rounded-lg p-4 shadow-lg border bg-gray-200 dark:bg-transparent">
+                <div>
                   <h3 className="mb-2 text-lg font-semibold">Input Required</h3>
-                  <p className="mb-4 text-gray-500 dark:text-gray-300">
+                  <p className="mb-4">
                     {dialogContent}
                   </p>
                   <div className="flex justify-end">
@@ -315,7 +315,7 @@ const Home = () => {
               value={userInput}
               onChange={handleInputChange}
               placeholder="Enter your response here"
-              className="w-full rounded-md p-2 dark:text-white  sm:mr-4 sm:w-auto sm:flex-grow"
+              className="w-full rounded-md p-2 sm:mr-4 sm:w-auto sm:flex-grow"
               data-testid="user-input"
             />
             <button
