@@ -3,12 +3,17 @@
 import { useEffect, useState, useRef } from "react";
 import { fetchGameData, GameData } from "../../app/gamelogic/gameLogic";
 import { seedData } from "../../app/gamelogic/uploadGameData";
+import { GameStatisticsTracker } from '../../lib/functions/statistics/track-game-statistics';
 import { ChangeAudioSpeedBtn } from "./change-audio-speed-btn";
 import { Help } from "./help-modal";
 import { ChangeVolumeSlider } from "./change-volume-slider";
 import ProtectedRoute from "../auth/ProtectedRoute";
+import { useAuth } from "@/context/AuthContext";
+
 
 const Home = () => {
+  // State to hold the current user
+  const { user } = useAuth();
   // State to hold the game data array
   const [gameData, setGameData] = useState<GameData[]>([]);
   // State to track the current scene index
@@ -52,6 +57,8 @@ const Home = () => {
   const [userInputDialog, setUserInputDialog] = useState<boolean>(false);
   const [dialogContent, setDialogContent] = useState<string>("");
 
+  // Add to existing state declarations
+  const [statsTracker, setStatsTracker] = useState<GameStatisticsTracker | null>(null);
   // Array of playback rate options
   const playbackRateOptions = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
   // State to store the playback rate
@@ -75,6 +82,15 @@ const Home = () => {
     if (!isGameStarted) return;
 
     const initializeGame = async () => {
+      // Initialize statistics tracker when game starts
+      const tracker = new GameStatisticsTracker(user.uid);
+      setStatsTracker(tracker);
+
+      // Existing game initialization code
+      await seedData();
+      fetchGameData((data) => {
+        setGameData(data);
+      });
       setIsLoading(true);
       try {
         await seedData();
@@ -92,12 +108,29 @@ const Home = () => {
     };
 
     initializeGame();
+
+    // Clean up function to end session when game ends
+    return () => {
+      if (statsTracker) {
+        statsTracker.endSession();
+      }
+    };
   }, [isGameStarted]);
+
+  // Handle cleanup when component unmounts or user leaves
+  useEffect(() => {
+    return () => {
+      // End session when component unmounts
+      if (statsTracker && isGameStarted) {
+        statsTracker.endSession();
+      }
+    };
+  }, [statsTracker, isGameStarted]);
 
   // Function to play the next scene
   const playNextScene = () => {
     if (gameData.length > 0 && currentSceneIndex < gameData.length - 1) {
-      if (!gameData[currentSceneIndex].userInput) {
+      if(gameData[currentSceneIndex].userInput == false) { 
         setCurrentSceneIndex(currentSceneIndex + 1);
         setTimeout(() => {
           audioRef.current?.play();
@@ -106,6 +139,9 @@ const Home = () => {
         setUserInputDialog(true);
         setDialogContent(gameData[currentSceneIndex].transcription);
       }
+    } else if (currentSceneIndex === gameData.length - 1) {
+      // Game has reached the end
+      handleGameComplete();
     }
   };
 
@@ -115,15 +151,22 @@ const Home = () => {
   };
 
   // Function to handle send button click
-  const handleSendClick = () => {
+  const handleSendClick = async () => {
     if (userInput.toLowerCase().trim() == "yell") {
-      updateGamePath("yell");
-      updateGamePath("yell");
+      // Track the "yell" command (assuming commandId 6 for yell)
+      await statsTracker?.trackCommandUsage(6);
+      updateGamePath('yell');
       setUserInputDialog(false);
     } else if (userInput.toLowerCase().trim() == "search") {
-      updateGamePath("search");
-      updateGamePath("search");
+      // Track the "search" command (assuming commandId 5 for search)
+      await statsTracker?.trackCommandUsage(5);
+      updateGamePath('search');
       setUserInputDialog(false);
+    } else if (userInput.toLowerCase().trim() == "repeat") {
+      if (audioRef.current) {
+        audioRef.current.currentTime = 0;
+        audioRef.current.play();
+      }
     } else if (userInput.toLowerCase().trim() == "faster") {
       // Increase playback rate to the next value in the playbackRateOptions array
       const idx = playbackRateOptions.indexOf(playbackRate);
@@ -152,7 +195,7 @@ const Home = () => {
       const newVolume = Math.min(1, volume + 0.2); // Increase volume by 20%
       handleVolumeChange(newVolume);
     } else {
-      setDialogContent("Invalid Input, choose between yell or search");
+      setDialogContent("Invalid Input, choose between yell, search, or repeat");
     }
     setUserInput("");
   };
@@ -209,6 +252,23 @@ const Home = () => {
   // Determine the current scene based on the index
   const currentScene = gameData[currentSceneIndex] || null;
 
+
+  // Add tracking to other command functions
+  const handleEndGame = async () => {
+    // Track the end game command (commandId 0)
+    await statsTracker?.trackCommandUsage(0);
+    await statsTracker?.endSession();
+    // Your existing end game logic
+  };
+
+  // Add a function to handle game completion
+  const handleGameComplete = async () => {
+    if (statsTracker) {
+      await statsTracker?.trackCommandUsage(0); // Track end game command
+      await statsTracker?.endSession();
+      setIsGameStarted(false);
+    }
+  };
   // Effect to update audio playback rate when chosen playbackRate changes
   useEffect(() => {
     if (audioRef.current) {
@@ -273,6 +333,7 @@ const Home = () => {
                     className="mt-2 w-full"
                     autoPlay={index === currentSceneIndex}
                     onLoadedMetadata={(e) => (e.currentTarget.volume = volume)}
+                    data-testid="game-audio"
                   >
                     <source src={scene.audio} type="audio/mp3" />
                   </audio>

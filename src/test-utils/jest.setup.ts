@@ -12,7 +12,17 @@ declare global {
       toHaveBeenCalled(): R;
       toHaveValue(value: string | string[] | number | null): R;
       toHaveClass(className: string): R;
+      toBeDisabled(): R;
       not: Matchers<R>;
+    }
+  }
+}
+
+// Extend expect interface
+declare global {
+  namespace jest {
+    interface Expect {
+      any(constructor: any): any;
     }
   }
 }
