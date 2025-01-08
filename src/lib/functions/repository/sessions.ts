@@ -14,12 +14,13 @@ export function getSessions(): Promise<SessionsList> {
   const sessionsRef = ref(database, "sessions");
   return get(sessionsRef).then((snapshot) => {
     if (snapshot.exists()) {
-      const sessions = snapshot.val() as SessionsList;
+      const sessionsObj = snapshot.val();
+      const sessions = Object.values(sessionsObj) as Session[];
       return sessions.sort(
         (a, b) =>
           new Date(b.startTime).getTime() - new Date(a.startTime).getTime(),
       );
     }
-    return [];
+    return [] as SessionsList;
   });
 }

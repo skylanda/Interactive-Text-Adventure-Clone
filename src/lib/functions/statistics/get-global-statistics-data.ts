@@ -19,7 +19,12 @@ export async function getGlobalStatistics(): Promise<GlobalStatistics> {
 
   // Calculate total time played across all sessions
   const totalTimePlayedMs = sessions
-    .filter((session) => session.endTime !== null)
+    .filter(
+      (session) =>
+        session.endTime !== undefined &&
+        session.id !== undefined &&
+        session.startTime !== undefined,
+    )
     .reduce(
       (total, session) =>
         total + calculateTimeSpent(session.startTime, session.endTime),
