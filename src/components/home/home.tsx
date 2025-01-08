@@ -3,13 +3,12 @@
 import { useEffect, useState, useRef } from "react";
 import { fetchGameData, GameData } from "../../app/gamelogic/gameLogic";
 import { seedData } from "../../app/gamelogic/uploadGameData";
-import { GameStatisticsTracker } from '../../lib/functions/statistics/track-game-statistics';
+import { GameStatisticsTracker } from "../../lib/functions/statistics/track-game-statistics";
 import { ChangeAudioSpeedBtn } from "./change-audio-speed-btn";
 import { Help } from "./help-modal";
 import { ChangeVolumeSlider } from "./change-volume-slider";
 import ProtectedRoute from "../auth/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
-
 
 const Home = () => {
   // State to hold the current user
@@ -58,7 +57,8 @@ const Home = () => {
   const [dialogContent, setDialogContent] = useState<string>("");
 
   // Add to existing state declarations
-  const [statsTracker, setStatsTracker] = useState<GameStatisticsTracker | null>(null);
+  const [statsTracker, setStatsTracker] =
+    useState<GameStatisticsTracker | null>(null);
   // Array of playback rate options
   const playbackRateOptions = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
   // State to store the playback rate
@@ -130,7 +130,7 @@ const Home = () => {
   // Function to play the next scene
   const playNextScene = () => {
     if (gameData.length > 0 && currentSceneIndex < gameData.length - 1) {
-      if(gameData[currentSceneIndex].userInput == false) { 
+      if (gameData[currentSceneIndex].userInput == false) {
         setCurrentSceneIndex(currentSceneIndex + 1);
         setTimeout(() => {
           audioRef.current?.play();
@@ -155,12 +155,12 @@ const Home = () => {
     if (userInput.toLowerCase().trim() == "yell") {
       // Track the "yell" command (assuming commandId 6 for yell)
       await statsTracker?.trackCommandUsage(6);
-      updateGamePath('yell');
+      updateGamePath("yell");
       setUserInputDialog(false);
     } else if (userInput.toLowerCase().trim() == "search") {
       // Track the "search" command (assuming commandId 5 for search)
       await statsTracker?.trackCommandUsage(5);
-      updateGamePath('search');
+      updateGamePath("search");
       setUserInputDialog(false);
     } else if (userInput.toLowerCase().trim() == "repeat") {
       if (audioRef.current) {
@@ -188,7 +188,15 @@ const Home = () => {
           "Invalid volume. Please enter a value between 0 and 1.",
         );
       }
-    } else if (userInput.toLowerCase().trim() === "quieter") {
+    } else if (userInput.toLowerCase().trim().startsWith("restart")) {
+      setCurrentSceneIndex(0);
+      setTimeout(() => {
+        if (audioRef.current) {
+          audioRef.current.play();
+        }
+      }, 100);
+    }
+    if (userInput.toLowerCase().trim() === "quieter") {
       const newVolume = Math.max(0, volume - 0.2); // Decrease volume by 20%
       handleVolumeChange(newVolume);
     } else if (userInput.toLowerCase().trim() === "louder") {
@@ -251,7 +259,6 @@ const Home = () => {
 
   // Determine the current scene based on the index
   const currentScene = gameData[currentSceneIndex] || null;
-
 
   // Add tracking to other command functions
   const handleEndGame = async () => {
@@ -323,9 +330,7 @@ const Home = () => {
                   </div>
                 </div>
                 <div className="ml-3 max-w-xs rounded-lg bg-blue-600 p-3 text-left text-white sm:ml-4 sm:max-w-md sm:p-4">
-                  <p className="text-sm sm:text-base">
-                    {scene.transcription}
-                  </p>
+                  <p className="text-sm sm:text-base">{scene.transcription}</p>
                   <audio
                     key={index}
                     ref={index === currentSceneIndex ? audioRef : null}
@@ -342,12 +347,10 @@ const Home = () => {
             ))}
             {/* Inline Dialog Box */}
             {userInputDialog && (
-              <div className="mt-4 rounded-lg p-4 shadow-lg border bg-gray-200 dark:bg-transparent">
+              <div className="mt-4 rounded-lg border bg-gray-200 p-4 shadow-lg dark:bg-transparent">
                 <div>
                   <h3 className="mb-2 text-lg font-semibold">Input Required</h3>
-                  <p className="mb-4">
-                    {dialogContent}
-                  </p>
+                  <p className="mb-4">{dialogContent}</p>
                   <div className="flex justify-end">
                     <button
                       type="button"

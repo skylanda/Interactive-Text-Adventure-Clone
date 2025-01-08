@@ -1,4 +1,4 @@
-import { ref, set, get, child } from 'firebase/database';
+import { ref, set, get } from 'firebase/database';
 import { database } from '../../../firebase';
 
 interface CommandUsage {
@@ -19,12 +19,10 @@ export class GameStatisticsTracker {
   }
 
   private async initializeSession() {
-    // Get the next available session ID
-    const sessionsRef = ref(database, 'sessions');
-    const snapshot = await get(sessionsRef);
-    this.sessionId = snapshot.exists() ? Object.keys(snapshot.val()).length : 0;
+    // Generate a unique session ID using a timestamp
+    this.sessionId = Date.now(); // Alternatively, use a UUID library for a more unique ID
 
-    // Create new session with sequential ID
+    // Create new session with unique ID
     await set(ref(database, `sessions/${this.sessionId}`), {
       id: this.sessionId,
       userId: this.userId,

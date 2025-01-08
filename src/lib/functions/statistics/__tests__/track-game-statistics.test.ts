@@ -1,7 +1,8 @@
+import '@testing-library/jest-dom';
+
 // Mock the entire firebase module first, before any imports
 jest.mock('../../../../firebase', () => ({
   database: {
-    // Add any properties that might be accessed
   }
 }));
 
@@ -9,7 +10,7 @@ jest.mock('firebase/database', () => {
   const mockSet = jest.fn().mockResolvedValue(undefined);
   const mockGet = jest.fn().mockResolvedValue({
     exists: () => false,
-    val: () => ({})
+    val: () => ({}),
   });
   const mockRef = jest.fn().mockReturnValue({});
   const mockChild = jest.fn();
@@ -18,7 +19,7 @@ jest.mock('firebase/database', () => {
     ref: mockRef,
     set: mockSet,
     get: mockGet,
-    child: mockChild
+    child: mockChild,
   };
 });
 
@@ -43,7 +44,7 @@ describe('GameStatisticsTracker', () => {
     (ref as jest.Mock).mockReturnValue({});
     (get as jest.Mock).mockResolvedValue({
       exists: () => false,
-      val: () => ({})
+      val: () => ({}),
     });
     (set as jest.Mock).mockResolvedValue(undefined);
   });
@@ -61,10 +62,10 @@ describe('GameStatisticsTracker', () => {
         expect(set).toHaveBeenCalledWith(
           expect.anything(),
           expect.objectContaining({
-            id: 0,
+            id: expect.any(Number),
             userId: mockUserId,
             startTime: mockDate.toISOString(),
-            endTime: null
+            endTime: null,
           })
         );
       });
@@ -73,7 +74,7 @@ describe('GameStatisticsTracker', () => {
     it('should handle existing sessions when initializing', async () => {
       (get as jest.Mock).mockResolvedValueOnce({
         exists: () => true,
-        val: () => ({ 0: {}, 1: {} }) // Simulate 2 existing sessions
+        val: () => ({ 0: {}, 1: {} }), // Simulate 2 existing sessions
       });
 
       const tracker = new GameStatisticsTracker(mockUserId);
@@ -82,7 +83,7 @@ describe('GameStatisticsTracker', () => {
         expect(set).toHaveBeenCalledWith(
           expect.anything(),
           expect.objectContaining({
-            id: 2 // Should use next available ID
+            id: expect.any(Number),
           })
         );
       });
@@ -106,8 +107,8 @@ describe('GameStatisticsTracker', () => {
         expect.anything(),
         expect.objectContaining({
           commandId,
-          sessionId: 0,
-          timestamp: expect.any(String)
+          sessionId: expect.any(Number),
+          timestamp: expect.any(String),
         })
       );
     });
