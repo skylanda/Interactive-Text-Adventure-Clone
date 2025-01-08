@@ -4,15 +4,15 @@ declare global {
   namespace jest {
     interface Matchers<R> {
       toBeInTheDocument(): R;
+      toBeDisabled(): R;
+      toHaveValue(value: string | number): R;
+      toHaveBeenCalledWith(...args: any[]): R;
       toHaveTextContent(text: string | RegExp): R;
       toHaveAttribute(attr: string, value?: string): R;
       toBe(expected: any): R;
       toBeGreaterThan(n: number): R;
-      toHaveBeenCalledWith(...args: any[]): R;
       toHaveBeenCalled(): R;
-      toHaveValue(value: string | string[] | number | null): R;
       toHaveClass(className: string): R;
-      toBeDisabled(): R;
       not: Matchers<R>;
     }
   }
