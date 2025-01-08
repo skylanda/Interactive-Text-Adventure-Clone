@@ -190,7 +190,13 @@ const Home = () => {
       }
     } else if (userInput.toLowerCase().trim().startsWith("restart")) {
       setCurrentSceneIndex(0);
-    } else if (userInput.toLowerCase().trim() === "quieter") {
+      setTimeout(() => {
+        if (audioRef.current) {
+          audioRef.current.play();
+        }
+      }, 100);
+    }
+    if (userInput.toLowerCase().trim() === "quieter") {
       const newVolume = Math.max(0, volume - 0.2); // Decrease volume by 20%
       handleVolumeChange(newVolume);
     } else if (userInput.toLowerCase().trim() === "louder") {
