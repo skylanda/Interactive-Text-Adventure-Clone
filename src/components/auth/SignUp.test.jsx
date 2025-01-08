@@ -83,10 +83,10 @@ describe("SignUp Component", () => {
     ).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/date of birth/i)).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /sign up/i }),
+      screen.getByTestId('submit'),
     ).toBeInTheDocument();
   });
-
+  
   it("handles successful signup with email verification", async () => {
     const mockUserCredential = {
       user: {
@@ -101,8 +101,7 @@ describe("SignUp Component", () => {
     render(<SignUp />);
     await fillForm();
 
-    fireEvent.click(screen.getByRole("button", { name: /sign up/i }));
-
+    fireEvent.click(screen.getByTestId("submit"));
     await waitFor(() => {
       expect(createUserWithEmailAndPassword).toHaveBeenCalledWith(
         auth,
@@ -137,8 +136,7 @@ describe("SignUp Component", () => {
       "differentpassword",
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /sign up/i }));
-
+    fireEvent.click(screen.getByTestId("submit"));
     await waitFor(() => {
       expect(screen.getByText(/passwords do not match/i)).toBeInTheDocument();
     });
@@ -152,7 +150,7 @@ describe("SignUp Component", () => {
     render(<SignUp />);
     await fillForm();
 
-    fireEvent.click(screen.getByRole("button", { name: /sign up/i }));
+    fireEvent.click(screen.getByTestId("submit"));
 
     await waitFor(() => {
       expect(
@@ -169,8 +167,7 @@ describe("SignUp Component", () => {
     render(<SignUp />);
     await fillForm();
 
-    fireEvent.click(screen.getByRole("button", { name: /sign up/i }));
-
+    fireEvent.click(screen.getByTestId("submit"));
     await waitFor(() => {
       expect(
         screen.getByText(/choose a stronger password/i),
@@ -194,8 +191,7 @@ describe("SignUp Component", () => {
     render(<SignUp />);
     await fillForm();
 
-    fireEvent.click(screen.getByRole("button", { name: /sign up/i }));
-
+    fireEvent.click(screen.getByTestId("submit"));
     // Should still show success message even if verification email fails
     await waitFor(() => {
       expect(
@@ -218,9 +214,8 @@ describe("SignUp Component", () => {
     render(<SignUp />);
     await fillForm();
 
-    fireEvent.click(screen.getByRole("button", { name: /sign up/i }));
-
-    // Check if inputs and button are disabled during submission
+    fireEvent.click(screen.getByTestId("submit"));
+        // Check if inputs and button are disabled during submission
     expect(screen.getByPlaceholderText(/enter your username/i)).toBeDisabled();
     expect(screen.getByPlaceholderText(/enter your email/i)).toBeDisabled();
     expect(
