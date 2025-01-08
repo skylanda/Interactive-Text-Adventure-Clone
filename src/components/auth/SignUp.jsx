@@ -1,6 +1,10 @@
 import React, { useState } from "react";
 import { auth } from "../../firebase";
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import {
+  createUserWithEmailAndPassword,
+  updateProfile,
+  sendEmailVerification,
+} from "firebase/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -12,34 +16,84 @@ const SignUp = () => {
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const signUp = (e) => {
+  const signUp = async (e) => {
     e.preventDefault();
     setError("");
     setSuccess(false);
+    setIsLoading(true);
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match!");
-      return;
-    }
+    try {
+      if (password !== confirmPassword) {
+        throw new Error("Passwords do not match!");
+      }
 
-    createUserWithEmailAndPassword(auth, email, password)
-      .then((userCredential) => {
-        return updateProfile(userCredential.user, {
-          displayName: username,
-        });
-      })
-      .then(() => {
-        setSuccess(true);
-        setTimeout(() => {
-          router.push("/login");
-        }, 2000);
-      })
-      .catch((error) => {
-        setError(error.message);
-        console.log(error);
+      // Create user account
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
+
+      // Update profile with username
+      await updateProfile(userCredential.user, {
+        displayName: username,
       });
+
+      // Send verification email
+      try {
+        await sendEmailVerification(userCredential.user, {
+          url: window.location.origin, // This is your app's URL
+          handleCodeInApp: false,
+        });
+        console.log("Verification email sent successfully to:", email);
+      } catch (verificationError) {
+        console.error("Error sending verification email:", verificationError);
+        // We don't set an error here since we don't want to block the signup process
+      }
+
+      setSuccess(true);
+
+      // Redirect to home page after successful signup
+      setTimeout(() => {
+        router.push("/");
+      }, 2000);
+    } catch (error) {
+      console.error("Signup error:", error);
+      if (error.message === "Passwords do not match!") {
+        setError(error.message);
+      } else {
+        switch (error.code) {
+          case "auth/email-already-in-use":
+            setError(
+              "This email is already registered. Please login or use a different email.",
+            );
+            break;
+          case "auth/invalid-email":
+            setError("Invalid email address format.");
+            break;
+          case "auth/operation-not-allowed":
+            setError(
+              "Email/password accounts are not enabled. Please contact support.",
+            );
+            break;
+          case "auth/weak-password":
+            setError(
+              "Please choose a stronger password. It should be at least 6 characters long.",
+            );
+            break;
+          default:
+            setError(
+              error.message ||
+                "An error occurred during signup. Please try again.",
+            );
+        }
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -61,7 +115,11 @@ const SignUp = () => {
 
           {success && (
             <div className="rounded-md bg-green-500 p-4 text-sm text-white">
-              Account created successfully! Redirecting to login...
+              <p>Account created successfully!</p>
+              <p className="mt-2">
+                A verification email has been sent to {email}. Please check your
+                inbox (and spam folder) to verify your email address.
+              </p>
             </div>
           )}
 
@@ -72,6 +130,7 @@ const SignUp = () => {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
+              disabled={isLoading}
               className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
             />
 
@@ -81,6 +140,7 @@ const SignUp = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
+              disabled={isLoading}
               className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
             />
 
@@ -90,6 +150,7 @@ const SignUp = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
+              disabled={isLoading}
               className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
             />
 
@@ -99,6 +160,7 @@ const SignUp = () => {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
+              disabled={isLoading}
               className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
             />
 
@@ -108,15 +170,17 @@ const SignUp = () => {
               value={dateOfBirth}
               onChange={(e) => setDateOfBirth(e.target.value)}
               required
+              disabled={isLoading}
               className="relative block w-full rounded-md border-0 bg-gray-50 p-3 text-gray-900 placeholder-gray-500 [color-scheme:light] focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:[color-scheme:dark]"
             />
           </div>
 
           <button
             type="submit"
-            className="group relative flex w-full justify-center rounded-md bg-blue-600 px-3 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            disabled={isLoading}
+            className="group relative flex w-full justify-center rounded-md bg-blue-600 px-3 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50"
           >
-            Sign Up
+            {isLoading ? "Creating Account..." : "Sign Up"}
           </button>
 
           <div className="text-center">

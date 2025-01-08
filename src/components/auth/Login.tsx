@@ -1,17 +1,20 @@
 import React, { useState, useEffect } from "react";
-import { auth } from "../../firebase"; // Firebase authentication module
-import { signInWithEmailAndPassword } from "firebase/auth"; // Firebase method for signing in
-import Link from "next/link"; // Link component for navigation in Next.js
-import { useRouter, useSearchParams } from "next/navigation"; // Router for programmatic navigation in Next.js
+import { auth } from "../../firebase";
+import {
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+} from "firebase/auth";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 
-// Login Component: Handles user authentication with email and password
 const Login = () => {
-  // State Management
-  const [email, setEmail] = useState(""); // Stores user's email input
-  const [password, setPassword] = useState(""); // Stores user's password input
-  const [error, setError] = useState(""); // Manages error message display
-  const [success, setSuccess] = useState(false); // Controls success message visibility
-  const router = useRouter(); // Next.js router for navigation after login
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const router = useRouter();
   const searchParams = useSearchParams();
   const message = searchParams.get("message");
 
@@ -21,21 +24,11 @@ const Login = () => {
     }
   }, [message]);
 
-  /**
-   * Validates email format using regex
-   * @param email - The email address to validate
-   * @returns boolean indicating if email format is valid
-   */
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   };
 
-  /**
-   * Maps Firebase authentication errors to user-friendly messages
-   * @param error - The Firebase authentication error object
-   * @returns A user-friendly error message string
-   */
   const handleFirebaseError = (error: any) => {
     switch (error.code) {
       case "auth/user-not-found":
@@ -55,48 +48,81 @@ const Login = () => {
     }
   };
 
-  /**
-   * Handles form submission and authentication process
-   * @param e - Form submission event
-   */
-  const login = async (e: React.FormEvent) => {
-    e.preventDefault(); // Prevent default form submission
-    setError(""); // Clear any existing errors
-    setSuccess(false); // Reset success state
+  const resendVerificationEmail = async () => {
+    try {
+      setIsLoading(true);
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
+      await sendEmailVerification(userCredential.user, {
+        url: window.location.origin + "/login",
+        handleCodeInApp: true,
+      });
+      setError(
+        "Verification email has been resent. Please check your inbox and spam folder.",
+      );
+    } catch (error: any) {
+      setError(handleFirebaseError(error));
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-    // Form validation checks
+  const login = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setSuccess(false);
+    setIsLoading(true);
+    setNeedsVerification(false);
+
     if (!email || !password) {
       setError("Please fill in all fields");
+      setIsLoading(false);
       return;
     }
 
     if (!validateEmail(email)) {
       setError("Please enter a valid email address");
+      setIsLoading(false);
       return;
     }
 
     if (password.length < 6) {
       setError("Password must be at least 6 characters long");
+      setIsLoading(false);
       return;
     }
 
     try {
-      // Attempt Firebase authentication
-      await signInWithEmailAndPassword(auth, email, password);
-      setSuccess(true); // Show success message
-      // Redirect to home page after brief delay
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
+
+      if (!userCredential.user.emailVerified) {
+        setNeedsVerification(true);
+        setError(
+          "Please verify your email address before logging in. Check your inbox and spam folder for the verification link.",
+        );
+        return;
+      }
+
+      setSuccess(true);
       setTimeout(() => {
         router.push("/");
       }, 1500);
     } catch (error: any) {
-      // Handle authentication errors
       const errorMessage = handleFirebaseError(error);
       setError(errorMessage);
-      console.log(error); // Log error for debugging
+      console.log(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  // Component UI Render
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 dark:bg-gray-900 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8">
@@ -112,7 +138,17 @@ const Login = () => {
         >
           {error && (
             <div className="rounded-md bg-red-500 p-4 text-sm text-white">
-              {error}
+              <p>{error}</p>
+              {needsVerification && (
+                <button
+                  type="button"
+                  onClick={resendVerificationEmail}
+                  disabled={isLoading}
+                  className="mt-2 inline-flex items-center rounded border border-white px-2.5 py-1.5 text-xs font-medium text-white hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50"
+                >
+                  {isLoading ? "Sending..." : "Resend verification email"}
+                </button>
+              )}
             </div>
           )}
 
@@ -135,6 +171,7 @@ const Login = () => {
                 placeholder="Email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={isLoading}
               />
             </div>
 
@@ -150,6 +187,7 @@ const Login = () => {
                 placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                disabled={isLoading}
               />
             </div>
           </div>
@@ -157,9 +195,10 @@ const Login = () => {
           <div>
             <button
               type="submit"
-              className="group relative flex w-full justify-center rounded-md bg-blue-600 px-3 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              disabled={isLoading}
+              className="group relative flex w-full justify-center rounded-md bg-blue-600 px-3 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50"
             >
-              Sign in
+              {isLoading ? "Signing in..." : "Sign in"}
             </button>
           </div>
 
