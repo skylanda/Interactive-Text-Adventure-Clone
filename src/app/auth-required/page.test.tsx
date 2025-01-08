@@ -1,28 +1,26 @@
 import { render, screen } from "@testing-library/react";
 import AuthRequired from "./page";
 import { useSearchParams } from "next/navigation";
-import { AppRouterContext } from "next/dist/shared/lib/app-router-context";
 
 // Mock Next.js navigation
 jest.mock("next/navigation", () => ({
-  useSearchParams: jest.fn(),
+  useSearchParams: () => ({
+    get: jest.fn().mockReturnValue("/"),
+  }),
   useRouter: () => ({
     push: jest.fn(),
     back: jest.fn(),
+    pathname: "/",
+    query: {},
   }),
 }));
 
-const renderWithRouter = (ui) => {
-  const router = { push: jest.fn(), back: jest.fn() };
-  return {
-    ...render(
-      <AppRouterContext.Provider value={router}>
-        {ui}
-      </AppRouterContext.Provider>,
-    ),
-    router,
-  };
-};
+// Mock Firebase auth
+jest.mock("@/firebase", () => ({
+  auth: {
+    currentUser: null,
+  },
+}));
 
 describe("AuthRequired Page", () => {
   const mockUseSearchParams = {
