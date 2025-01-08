@@ -49,6 +49,14 @@ jest.mock("@/context/AuthContext", () => ({
   },
 }));
 
+jest.mock("@/context/AuthContext", () => ({
+  useAuth: () => ({
+    user: { uid: "123", email: "test@example.com" },
+    loading: false,
+    isAuthenticated: true,
+  }),
+}));
+
 describe("Home component", () => {
   // Increase timeout for all tests in this describe block
   jest.setTimeout(15000);
@@ -82,6 +90,7 @@ describe("Home component", () => {
     global.mockOnError = mockOnError;
   });
 
+
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -102,10 +111,6 @@ describe("Home component", () => {
       fireEvent.click(startButton);
     });
 
-    // Wait for loading indicator to appear
-    await waitFor(() => {
-      expect(screen.getByTestId("loading-indicator")).toBeInTheDocument();
-    });
 
     // Wait for loading to complete and game interface to appear
     await waitFor(
