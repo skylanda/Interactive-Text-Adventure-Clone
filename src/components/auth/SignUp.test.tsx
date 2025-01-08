@@ -1,119 +1,234 @@
-// import React from "react";
-// import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-// import userEvent from "@testing-library/user-event";
-// import SignUp from "./SignUp";
-// import {
-//   createUserWithEmailAndPassword,
-//   updateProfile,
-//   sendEmailVerification,
-//   Auth,
-//   UserCredential,
-//   User,
-// } from "firebase/auth";
-// import { auth } from "../../firebase";
-// import { useRouter } from "next/navigation";
+import React from "react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import SignUp from "./SignUp";
+import {
+  createUserWithEmailAndPassword,
+  updateProfile,
+  sendEmailVerification,
+} from "firebase/auth";
+import { auth } from "../../firebase";
+import { useRouter } from "next/navigation";
 
-// // Mock Firebase and Next.js modules
-// jest.mock("../../firebase", () => ({
-//   auth: {},
-// }));
+// Mock Firebase and Next.js modules
+jest.mock("../../firebase", () => ({
+  auth: {},
+}));
 
-// jest.mock("firebase/auth", () => ({
-//   createUserWithEmailAndPassword: jest.fn(),
-//   updateProfile: jest.fn(),
-//   sendEmailVerification: jest.fn(),
-// }));
+jest.mock("firebase/auth", () => ({
+  createUserWithEmailAndPassword: jest.fn(),
+  updateProfile: jest.fn(),
+  sendEmailVerification: jest.fn(),
+}));
 
-// // Mock router with proper type
-// const mockRouter = {
-//   push: jest.fn(),
-// } as const;
+jest.mock("next/navigation", () => ({
+  useRouter: jest.fn(),
+}));
 
-// jest.mock("next/navigation", () => ({
-//   useRouter: jest.fn(() => mockRouter),
-// }));
+describe("SignUp Component", () => {
+  const mockRouter = {
+    push: jest.fn(),
+  };
 
-// // Type assertions for mocked functions
-// const mockedCreateUser = createUserWithEmailAndPassword as jest.MockedFunction<
-//   typeof createUserWithEmailAndPassword
-// >;
-// const mockedUpdateProfile = updateProfile as jest.MockedFunction<
-//   typeof updateProfile
-// >;
-// const mockedSendVerification = sendEmailVerification as jest.MockedFunction<
-//   typeof sendEmailVerification
-// >;
-// const mockedUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
+  beforeEach(() => {
+    jest.clearAllMocks();
+    useRouter.mockReturnValue(mockRouter);
+  });
 
-// describe("SignUp Component", () => {
-//   beforeEach(() => {
-//     jest.clearAllMocks();
-//   });
+  const fillForm = async (
+    username = "testuser",
+    email = "test@example.com",
+    password = "password123",
+    confirmPassword = "password123",
+    dateOfBirth = "2000-01-01",
+  ) => {
+    await userEvent.type(
+      screen.getByPlaceholderText(/enter your username/i),
+      username,
+    );
+    await userEvent.type(
+      screen.getByPlaceholderText(/enter your email/i),
+      email,
+    );
+    await userEvent.type(
+      screen.getByPlaceholderText(/^enter your password$/i),
+      password,
+    );
+    await userEvent.type(
+      screen.getByPlaceholderText(/confirm your password/i),
+      confirmPassword,
+    );
+    const dateInput = screen.getByPlaceholderText(/date of birth/i);
+    await userEvent.type(dateInput, dateOfBirth);
+  };
 
-//   const fillForm = async (
-//     username = "testuser",
-//     email = "test@example.com",
-//     password = "password123",
-//     confirmPassword = "password123",
-//     dateOfBirth = "2000-01-01",
-//   ) => {
-//     await userEvent.type(
-//       screen.getByPlaceholderText(/enter your username/i),
-//       username,
-//     );
-//     await userEvent.type(
-//       screen.getByPlaceholderText(/enter your email/i),
-//       email,
-//     );
-//     await userEvent.type(
-//       screen.getByPlaceholderText(/^enter your password$/i),
-//       password,
-//     );
-//     await userEvent.type(
-//       screen.getByPlaceholderText(/confirm your password/i),
-//       confirmPassword,
-//     );
-//     const dateInput = screen.getByPlaceholderText(/date of birth/i);
-//     await userEvent.type(dateInput, dateOfBirth);
-//   };
+  it("renders signup form correctly", () => {
+    render(<SignUp />);
 
-//   it("shows loading state during submission", async () => {
-//     const mockUserCredential = {
-//       user: {
-//         email: "test@example.com",
-//       },
-//     };
+    // Use heading role to specifically find the title
+    expect(
+      screen.getByRole("heading", { name: "Sign Up" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText(/enter your username/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText(/enter your email/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText(/^enter your password$/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText(/confirm your password/i),
+    ).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/date of birth/i)).toBeInTheDocument();
+    expect(screen.getByTestId("submit")).toBeInTheDocument();
+  });
 
-//     mockedCreateUser.mockResolvedValueOnce(
-//       mockUserCredential as UserCredential,
-//     );
-//     mockedUpdateProfile.mockResolvedValueOnce();
-//     mockedSendVerification.mockResolvedValueOnce();
+  it("handles successful signup with email verification", async () => {
+    const mockUserCredential = {
+      user: {
+        email: "test@example.com",
+      },
+    };
 
-//     render(<SignUp />);
-//     await fillForm();
+    createUserWithEmailAndPassword.mockResolvedValueOnce(mockUserCredential);
+    updateProfile.mockResolvedValueOnce();
+    sendEmailVerification.mockResolvedValueOnce();
 
-//     const submitButton = screen.getByRole("button", { name: /sign up/i });
-//     fireEvent.click(submitButton);
+    render(<SignUp />);
+    await fillForm();
 
-//     // Wait for the button text to change and check disabled state
-//     await waitFor(() => {
-//       const loadingButton = screen.getByRole("button", {
-//         name: /creating account/i,
-//       });
-//       expect(loadingButton).toBeInTheDocument();
-//       expect(loadingButton).toBeDisabled();
-//     });
+    fireEvent.click(screen.getByTestId("submit"));
+    await waitFor(() => {
+      expect(createUserWithEmailAndPassword).toHaveBeenCalledWith(
+        auth,
+        "test@example.com",
+        "password123",
+      );
+      expect(updateProfile).toHaveBeenCalled();
+      expect(sendEmailVerification).toHaveBeenCalled();
+      expect(
+        screen.getByText(/account created successfully/i),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/verification email has been sent/i),
+      ).toBeInTheDocument();
+    });
 
-//     // Check if inputs are disabled during submission
-//     expect(screen.getByPlaceholderText(/enter your username/i)).toBeDisabled();
-//     expect(screen.getByPlaceholderText(/enter your email/i)).toBeDisabled();
-//     expect(
-//       screen.getByPlaceholderText(/^enter your password$/i),
-//     ).toBeDisabled();
-//     expect(
-//       screen.getByPlaceholderText(/confirm your password/i),
-//     ).toBeDisabled();
-//     expect(screen.getByPlaceholderText(/date of birth/i)).toBeDisabled();
-//   });
-// });
+    // Check if router.push is called after timeout
+    await waitFor(
+      () => {
+        expect(mockRouter.push).toHaveBeenCalledWith("/");
+      },
+      { timeout: 2500 },
+    );
+  });
+
+  it("shows error for password mismatch", async () => {
+    render(<SignUp />);
+    await fillForm(
+      "testuser",
+      "test@example.com",
+      "password123",
+      "differentpassword",
+    );
+
+    fireEvent.click(screen.getByTestId("submit"));
+    await waitFor(() => {
+      expect(screen.getByText(/passwords do not match/i)).toBeInTheDocument();
+    });
+  });
+
+  it("handles email already in use error", async () => {
+    createUserWithEmailAndPassword.mockRejectedValueOnce({
+      code: "auth/email-already-in-use",
+    });
+
+    render(<SignUp />);
+    await fillForm();
+
+    fireEvent.click(screen.getByTestId("submit"));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/email is already registered/i),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("handles weak password error", async () => {
+    createUserWithEmailAndPassword.mockRejectedValueOnce({
+      code: "auth/weak-password",
+    });
+
+    render(<SignUp />);
+    await fillForm();
+
+    fireEvent.click(screen.getByTestId("submit"));
+    await waitFor(() => {
+      expect(
+        screen.getByText(/choose a stronger password/i),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("handles email verification failure gracefully", async () => {
+    const mockUserCredential = {
+      user: {
+        email: "test@example.com",
+      },
+    };
+
+    createUserWithEmailAndPassword.mockResolvedValueOnce(mockUserCredential);
+    updateProfile.mockResolvedValueOnce();
+    sendEmailVerification.mockRejectedValueOnce(
+      new Error("Verification failed"),
+    );
+
+    render(<SignUp />);
+    await fillForm();
+
+    fireEvent.click(screen.getByTestId("submit"));
+    // Should still show success message even if verification email fails
+    await waitFor(() => {
+      expect(
+        screen.getByText(/account created successfully/i),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("disables form during submission", async () => {
+    const mockUserCredential = {
+      user: {
+        email: "test@example.com",
+      },
+    };
+
+    createUserWithEmailAndPassword.mockResolvedValueOnce(mockUserCredential);
+    updateProfile.mockResolvedValueOnce();
+    sendEmailVerification.mockResolvedValueOnce();
+
+    render(<SignUp />);
+    await fillForm();
+
+    fireEvent.click(screen.getByTestId("submit"));
+    // Check if inputs and button are disabled during submission
+    expect(screen.getByPlaceholderText(/enter your username/i)).toBeDisabled();
+    expect(screen.getByPlaceholderText(/enter your email/i)).toBeDisabled();
+    expect(
+      screen.getByPlaceholderText(/^enter your password$/i),
+    ).toBeDisabled();
+    expect(
+      screen.getByPlaceholderText(/confirm your password/i),
+    ).toBeDisabled();
+    expect(screen.getByPlaceholderText(/date of birth/i)).toBeDisabled();
+
+    // Wait for the button text to change
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: /creating account/i }),
+      ).toBeInTheDocument();
+    });
+  });
+});
