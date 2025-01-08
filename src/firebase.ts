@@ -3,6 +3,8 @@ import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getDatabase } from "firebase/database";
 
+import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+
 // Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyArbVuvVAV2CBdzOOkWnRg1yLageirhE3c",
@@ -22,5 +24,6 @@ const app = initializeApp(firebaseConfig);
 // Initialize Firebase services
 export const auth = getAuth(app);
 export const database = getDatabase(app);
+const provider = new GoogleAuthProvider();
 
 export default app;
