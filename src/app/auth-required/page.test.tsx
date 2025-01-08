@@ -1,11 +1,28 @@
 import { render, screen } from "@testing-library/react";
 import AuthRequired from "./page";
 import { useSearchParams } from "next/navigation";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context";
 
 // Mock Next.js navigation
 jest.mock("next/navigation", () => ({
   useSearchParams: jest.fn(),
+  useRouter: () => ({
+    push: jest.fn(),
+    back: jest.fn(),
+  }),
 }));
+
+const renderWithRouter = (ui) => {
+  const router = { push: jest.fn(), back: jest.fn() };
+  return {
+    ...render(
+      <AppRouterContext.Provider value={router}>
+        {ui}
+      </AppRouterContext.Provider>,
+    ),
+    router,
+  };
+};
 
 describe("AuthRequired Page", () => {
   const mockUseSearchParams = {
@@ -24,7 +41,9 @@ describe("AuthRequired Page", () => {
 
     expect(screen.getByText("Access Restricted")).toBeInTheDocument();
     expect(
-      screen.getByText(/You must be logged in to access this feature of the website/i),
+      screen.getByText(
+        /You must be logged in to access this feature of the website/i,
+      ),
     ).toBeInTheDocument();
   });
 

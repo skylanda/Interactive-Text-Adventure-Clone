@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { redirect, useSearchParams, useRouter } from "next/navigation";
+import { redirect, useSearchParams } from "next/navigation";
 
 import {
   signInWithPopup,
@@ -12,17 +12,12 @@ import {
 import { auth } from "@/firebase";
 import { getRedirectError } from "next/dist/client/components/redirect";
 import { useEffect } from "react";
+import { useRouter } from "next/dist/client/components/navigation";
 
 export default function AuthRequired() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const attemptedPath = searchParams.get("from") || "/";
-
-  useEffect(() => {
-    getRedirectResult(auth).then((result) => {
-      if (result) router.push("/");
-    });
-  }, [router]);
 
   const googleHandler = (e: any) => {
     const provider = new GoogleAuthProvider();
