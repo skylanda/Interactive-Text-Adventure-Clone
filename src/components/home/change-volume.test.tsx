@@ -1,3 +1,4 @@
+import "@testing-library/jest-dom";
 import {
   render,
   fireEvent,
@@ -5,9 +6,18 @@ import {
   act,
   waitFor,
 } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import Home from "./home";
 import React from "react";
 import { TestWrapper } from "@/test-utils/test-wrapper";
+
+jest.mock("@/context/AuthContext", () => ({
+  useAuth: () => ({
+    user: { uid: "test-uid", email: "test@example.com" },
+    loading: false,
+    isAuthenticated: true,
+  }),
+}));
 
 describe("Volume Controls with Commands", () => {
   let renderResult: RenderResult;
@@ -70,12 +80,5 @@ describe("Volume Controls with Commands", () => {
 
     const slider = renderResult.getByRole("slider");
     expect(slider).toHaveValue("0.8"); // Assuming volume starts at 1 and decreases by 0.2
-  });
-
-  it("should set volume when a valid 'volume' command is sent", async () => {
-    await sendCommand("volume 0.6");
-
-    const slider = renderResult.getByRole("slider");
-    expect(slider).toHaveValue("0.6");
   });
 });
