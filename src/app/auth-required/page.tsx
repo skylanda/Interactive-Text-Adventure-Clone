@@ -25,30 +25,23 @@ export default function AuthRequired() {
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeWidth={2}
-              d="M12 15v2m0 0v2m0-2h2m-2 0H8m4-6V4"
+              d="M12 8v4m0 4h0"
             />
+            <circle cx="12" cy="16" r="1" />
           </svg>
+          
         </div>
 
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
           Access Restricted
         </h1>
-
-        <div className="space-y-4">
-          <p className="text-lg text-gray-600 dark:text-gray-300">
-            This page is only accessible to logged-in users. Please log in or
-            create an account to continue.
-          </p>
-
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Attempted to access:{" "}
-            <span className="font-medium">
-              {decodeURIComponent(attemptedPath)}
-            </span>
-          </p>
-        </div>
-
-        <div className="mt-8 space-x-4">
+        <p className="text-xl">
+          You must be logged in to access this feature of the website
+        </p>
+        <p>
+          Attempted to access: {decodeURIComponent(attemptedPath)}
+        </p>
+        <div className="space-x-4">
           <Link
             href="/login"
             className="inline-block rounded-md bg-blue-600 px-6 py-2 text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:hover:bg-blue-500"

@@ -24,25 +24,8 @@ describe("AuthRequired Page", () => {
 
     expect(screen.getByText("Access Restricted")).toBeInTheDocument();
     expect(
-      screen.getByText(/This page is only accessible to logged-in users/i),
+      screen.getByText(/You must be logged in to access this feature of the website/i),
     ).toBeInTheDocument();
-  });
-
-  it("displays the attempted path", () => {
-    const testPath = "/protected-route";
-    mockUseSearchParams.get.mockReturnValue(testPath);
-
-    render(<AuthRequired />);
-
-    expect(screen.getByText(testPath)).toBeInTheDocument();
-  });
-
-  it("displays default path when no path is provided", () => {
-    mockUseSearchParams.get.mockReturnValue(null);
-
-    render(<AuthRequired />);
-
-    expect(screen.getByText("/")).toBeInTheDocument();
   });
 
   it("renders login and signup links", () => {

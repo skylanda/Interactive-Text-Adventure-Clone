@@ -8,7 +8,7 @@ export function Logo() {
   return (
     <div className="flex flex-shrink-0 items-center">
       <Link href="/" className="text-xl font-bold">
-        The Game
+        Confinement - The Game
       </Link>
     </div>
   );

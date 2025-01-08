@@ -5,6 +5,7 @@ import { fetchGameData, GameData } from "../../app/gamelogic/gameLogic";
 import { seedData } from "../../app/gamelogic/uploadGameData";
 import { GameStatisticsTracker } from '../../lib/functions/statistics/track-game-statistics';
 import { ChangeAudioSpeedBtn } from "./change-audio-speed-btn";
+import { Help } from "./help-modal";
 import { ChangeVolumeSlider } from "./change-volume-slider";
 import ProtectedRoute from "../auth/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
@@ -54,7 +55,6 @@ const Home = () => {
   }, [isListening]);
 
   const [userInputDialog, setUserInputDialog] = useState<boolean>(false);
-
   const [dialogContent, setDialogContent] = useState<string>("");
 
   // Add to existing state declarations
@@ -285,33 +285,30 @@ const Home = () => {
   }, [volume]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-8">
-      <h1 className="mb-8 text-4xl font-extrabold tracking-tight">
-        Confinement
-      </h1>
-
-      {isLoading ? (
-        <div className="text-white" data-testid="loading-indicator">
-          Loading...
+    <main className="flex min-h-screen flex-col items-center p-4">
+      {!isGameStarted ? (
+        // Start screen with title and button
+        <div className="flex min-h-screen flex-col items-center justify-center text-center">
+          <h1 className="mb-8 text-4xl font-extrabold tracking-tight">
+            Welcome to Confinement
+          </h1>
+          <button
+            className="rounded bg-blue-500 px-4 py-2 font-bold text-white hover:bg-blue-700"
+            onClick={() => setIsGameStarted(true)}
+          >
+            Start Game
+          </button>
         </div>
-      ) : !isGameStarted ? (
-        // Button to start the game
-        <button
-          className="rounded bg-blue-500 px-4 py-2 font-bold text-white hover:bg-blue-700"
-          onClick={() => setIsGameStarted(true)}
-          data-testid="start-game-button"
-        >
-          Start Game
-        </button>
       ) : (
-        // Display the conversation style scenes
-        <div className="relative flex h-[600px] w-full max-w-2xl flex-col justify-between rounded-md border border-gray-200 bg-gray-100 p-6 shadow-lg dark:border-gray-700 dark:bg-gray-900">
-          <div className="absolute right-6">
+        // Game screen - now takes up full width/height
+        <div className="relative flex h-[90vh] w-full max-w-4xl flex-col justify-between rounded-md border p-4 shadow-lg">
+          <div className="absolute right-4 top-4 flex items-center">
             <ChangeAudioSpeedBtn
               playbackRateOptions={playbackRateOptions}
               playbackRate={playbackRate}
               setPlaybackRate={setPlaybackRate}
             />
+            <Help />
           </div>
           <div
             className="mb-4 flex-grow overflow-y-auto"
@@ -319,14 +316,14 @@ const Home = () => {
             data-testid="game-content"
           >
             {gameData.slice(0, currentSceneIndex + 1).map((scene, index) => (
-              <div key={index} className="mb-6 flex flex-row items-start">
+              <div key={index} className="mb-4 flex flex-row items-start">
                 <div className="flex-shrink-0">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-400">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-400 sm:h-10 sm:w-10">
                     <span className="font-bold text-white">A</span>
                   </div>
                 </div>
-                <div className="ml-4 max-w-xs rounded-lg bg-blue-600 p-4 text-left text-white">
-                  <p className="text-md mb-2 font-semibold">
+                <div className="ml-3 max-w-xs rounded-lg bg-blue-600 p-3 text-left text-white sm:ml-4 sm:max-w-md sm:p-4">
+                  <p className="text-sm sm:text-base">
                     {scene.transcription}
                   </p>
                   <audio
@@ -345,10 +342,10 @@ const Home = () => {
             ))}
             {/* Inline Dialog Box */}
             {userInputDialog && (
-              <div className="mt-4 rounded-lg border bg-gray-200 p-4 shadow-lg dark:border-gray-600 dark:bg-gray-700">
-                <div className="dark:text-white">
+              <div className="mt-4 rounded-lg p-4 shadow-lg border bg-gray-200 dark:bg-transparent">
+                <div>
                   <h3 className="mb-2 text-lg font-semibold">Input Required</h3>
-                  <p className="mb-4 text-gray-500 dark:text-gray-300">
+                  <p className="mb-4">
                     {dialogContent}
                   </p>
                   <div className="flex justify-end">
@@ -364,9 +361,11 @@ const Home = () => {
               </div>
             )}
           </div>
-          <div className="mt-4 flex items-center justify-end">
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
             <button
-              className={`rounded bg-red-500 px-4 py-2 font-semibold text-white hover:bg-red-700 ${isListening ? "bg-red-700" : "bg-red-500"}`}
+              className={`w-full rounded px-4 py-2 font-semibold text-white sm:w-auto ${
+                isListening ? "bg-red-700" : "bg-red-500 hover:bg-red-700"
+              }`}
               onClick={() => setIsListening(!isListening)}
               data-testid="mic-button"
             >
@@ -377,11 +376,11 @@ const Home = () => {
               value={userInput}
               onChange={handleInputChange}
               placeholder="Enter your response here"
-              className="mr-4 flex-grow rounded-md p-2 dark:text-white"
+              className="w-full rounded-md p-2 sm:mr-4 sm:w-auto sm:flex-grow"
               data-testid="user-input"
             />
             <button
-              className="rounded bg-blue-500 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+              className="w-full rounded bg-blue-500 px-4 py-2 font-semibold text-white hover:bg-blue-700 sm:w-auto"
               onClick={handleSendClick}
               data-testid="send-button"
             >

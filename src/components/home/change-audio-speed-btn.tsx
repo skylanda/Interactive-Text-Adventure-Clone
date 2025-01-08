@@ -25,7 +25,6 @@ export function ChangeAudioSpeedBtn({
       onValueChange={(value) => setPlaybackRate(parseFloat(value))}
     >
       <SelectTrigger
-        className="w-[180px]"
         role="combobox"
         aria-expanded={open}
         aria-controls={listId}
