@@ -10,8 +10,7 @@ import {
   getRedirectResult,
 } from "firebase/auth";
 import { auth } from "@/firebase";
-import { getRedirectError } from "next/dist/client/components/redirect";
-import { useEffect } from "react";
+
 import { useRouter } from "next/dist/client/components/navigation";
 
 export default function AuthRequired() {
