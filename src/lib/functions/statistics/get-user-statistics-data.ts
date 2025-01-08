@@ -25,7 +25,12 @@ export async function getUserStatistics(
 
   // Calculate total time played
   const totalTimePlayedMs = userSessions
-    .filter((session) => session.endTime !== null)
+    .filter(
+      (session) =>
+        session.endTime !== undefined &&
+        session.id !== undefined &&
+        session.startTime !== undefined,
+    )
     .reduce(
       (total, session) =>
         total + calculateTimeSpent(session.startTime, session.endTime),
