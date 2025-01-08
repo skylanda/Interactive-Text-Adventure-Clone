@@ -24,11 +24,13 @@ export async function getUserStatistics(
   const userSessions = sessions.filter((session) => session.userId === userId);
 
   // Calculate total time played
-  const totalTimePlayedMs = userSessions.reduce(
-    (total, session) =>
-      total + calculateTimeSpent(session.startTime, session.endTime),
-    0,
-  );
+  const totalTimePlayedMs = userSessions
+    .filter((session) => session.endTime !== null)
+    .reduce(
+      (total, session) =>
+        total + calculateTimeSpent(session.startTime, session.endTime),
+      0,
+    );
 
   // Process sessions with their commands
   const processedSessions = userSessions.map((session) =>

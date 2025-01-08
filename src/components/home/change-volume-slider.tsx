@@ -19,6 +19,8 @@ export const ChangeVolumeSlider: React.FC<ChangeVolumeSliderProps> = ({
         value={volume}
         onChange={(e) => setVolume(parseFloat(e.target.value))}
         className="slider"
+        role="slider"
+        aria-label="volume"
       />
     </div>
   );

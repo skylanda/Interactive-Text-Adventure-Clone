@@ -18,11 +18,13 @@ export async function getGlobalStatistics(): Promise<GlobalStatistics> {
   ]);
 
   // Calculate total time played across all sessions
-  const totalTimePlayedMs = sessions.reduce(
-    (total, session) =>
-      total + calculateTimeSpent(session.startTime, session.endTime),
-    0,
-  );
+  const totalTimePlayedMs = sessions
+    .filter((session) => session.endTime !== null)
+    .reduce(
+      (total, session) =>
+        total + calculateTimeSpent(session.startTime, session.endTime),
+      0,
+    );
 
   // Calculate command usage summary grouped by scene for all users
   const commandUsageSummary = processGlobalCommandUsageSummary(

@@ -4,15 +4,17 @@ import { UserStatistics } from "@/lib/functions/statistics/types";
 import StatsCards from "../shared/stats-cards";
 import SessionsStats from "./sessions-stats";
 import CommandsUsageSummary from "../shared/commands-usage-summary";
+import { useAuth } from "@/context/AuthContext";
 
 export default function PersonalStats() {
   const [stats, setStats] = useState<UserStatistics | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const data = await getUserStatistics("e72M3YCTdCSklyATZq39ZBEVR5t1"); // TODO: Replace with actual user ID from authentication when implemented
+        const data = await getUserStatistics(user.uid);
         setStats(data);
       } catch (error) {
         console.error("Failed to fetch user statistics:", error);
